@@ -16,6 +16,7 @@ public class EmailNotificationService
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
+    private readonly string _webhookUrl;
     private readonly string _brevoApiKey;
     private readonly string _senderEmail;
     private readonly string _smtpPassword;
@@ -24,6 +25,7 @@ public class EmailNotificationService
 
     public EmailNotificationService(IConfiguration config)
     {
+        _webhookUrl = (Environment.GetEnvironmentVariable("EMAIL_WEBHOOK_URL") ?? config["Email:WebhookUrl"] ?? "").Trim();
         _brevoApiKey = (Environment.GetEnvironmentVariable("BREVO_API_KEY") ?? config["Email:BrevoApiKey"] ?? "").Trim();
         _senderEmail = (Environment.GetEnvironmentVariable("SMTP_EMAIL") ?? config["Email:SmtpEmail"] ?? "").Trim();
         _smtpPassword = (Environment.GetEnvironmentVariable("SMTP_APP_PASSWORD") ?? config["Email:SmtpAppPassword"] ?? "").Replace(" ", "").Trim();
@@ -32,9 +34,10 @@ public class EmailNotificationService
         _smtpPort = int.TryParse(portStr, out var p) ? p : 587;
     }
 
+    public bool HasWebhook => !string.IsNullOrWhiteSpace(_webhookUrl);
     public bool HasBrevo => !string.IsNullOrWhiteSpace(_brevoApiKey) && !string.IsNullOrWhiteSpace(_senderEmail);
     public bool HasSmtp => !string.IsNullOrWhiteSpace(_senderEmail) && !string.IsNullOrWhiteSpace(_smtpPassword);
-    public bool IsConfigured => HasBrevo || HasSmtp;
+    public bool IsConfigured => HasWebhook || HasBrevo || HasSmtp;
 
     public void SendRegisterNotificationInBackground(string toEmail, string fullName)
     {
@@ -85,6 +88,12 @@ public class EmailNotificationService
 
     private async Task SendHtmlEmailAsync(string toEmail, string toName, string subject, string htmlBody)
     {
+        if (HasWebhook)
+        {
+            await SendViaWebhookAsync(toEmail, subject, htmlBody);
+            return;
+        }
+
         if (HasBrevo)
         {
             await SendViaBrevoHttpsAsync(toEmail, toName, subject, htmlBody);
@@ -94,6 +103,29 @@ public class EmailNotificationService
         if (HasSmtp)
         {
             await SendViaSmtpAsync(toEmail, subject, htmlBody);
+        }
+    }
+
+    private async Task SendViaWebhookAsync(string toEmail, string subject, string htmlBody)
+    {
+        try
+        {
+            var payload = new { to = toEmail, subject, html = htmlBody };
+            using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            using var res = await Http.PostAsync(_webhookUrl, content);
+            var body = await res.Content.ReadAsStringAsync();
+            if (res.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"[TKB Cấp 2 Email] Đã gửi thành công qua Google Script HTTPS tới {toEmail} ({subject})");
+            }
+            else
+            {
+                Console.WriteLine($"[TKB Cấp 2 Email LỖI Webhook {(int)res.StatusCode}] {body}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[TKB Cấp 2 Email LỖI Webhook] {ex.Message}");
         }
     }
 
