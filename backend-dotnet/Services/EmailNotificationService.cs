@@ -1,31 +1,40 @@
 using System.Net;
 using System.Net.Mail;
+using System.Text;
+using System.Text.Json;
 
 namespace StudentTimetable.Api.Services;
 
 /// <summary>
-/// Gửi email thông báo tự động qua Gmail SMTP (miễn phí 100%, gửi được tới mọi hộp thư).
-/// Cấu hình trên Render Environment Variables:
-///   - SMTP_EMAIL: địa chỉ Gmail dùng để gửi đi (VD: yourname@gmail.com)
-///   - SMTP_APP_PASSWORD: Mật khẩu ứng dụng 16 ký tự của Google (App Password)
+/// Gửi email thông báo tự động:
+/// 1. Ưu tiên gửi qua Brevo HTTPS API (cổng 443 — 100% không bị Render Free chặn, miễn phí 300 email/ngày):
+///    - BREVO_API_KEY: API Key tạo miễn phí trên app.brevo.com
+///    - SMTP_EMAIL: Địa chỉ Gmail người gửi (VD: myquyentranthi999@gmail.com)
+/// 2. Fallback qua Gmail SMTP (khi chạy trên máy cục bộ hoặc VPS không chặn cổng 587).
 /// </summary>
 public class EmailNotificationService
 {
-    private readonly string _smtpEmail;
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
+
+    private readonly string _brevoApiKey;
+    private readonly string _senderEmail;
     private readonly string _smtpPassword;
     private readonly string _smtpHost;
     private readonly int _smtpPort;
 
     public EmailNotificationService(IConfiguration config)
     {
-        _smtpEmail = (Environment.GetEnvironmentVariable("SMTP_EMAIL") ?? config["Email:SmtpEmail"] ?? "").Trim();
+        _brevoApiKey = (Environment.GetEnvironmentVariable("BREVO_API_KEY") ?? config["Email:BrevoApiKey"] ?? "").Trim();
+        _senderEmail = (Environment.GetEnvironmentVariable("SMTP_EMAIL") ?? config["Email:SmtpEmail"] ?? "").Trim();
         _smtpPassword = (Environment.GetEnvironmentVariable("SMTP_APP_PASSWORD") ?? config["Email:SmtpAppPassword"] ?? "").Replace(" ", "").Trim();
         _smtpHost = (Environment.GetEnvironmentVariable("SMTP_HOST") ?? config["Email:SmtpHost"] ?? "smtp.gmail.com").Trim();
         var portStr = Environment.GetEnvironmentVariable("SMTP_PORT") ?? config["Email:SmtpPort"] ?? "587";
         _smtpPort = int.TryParse(portStr, out var p) ? p : 587;
     }
 
-    public bool IsConfigured => !string.IsNullOrWhiteSpace(_smtpEmail) && !string.IsNullOrWhiteSpace(_smtpPassword);
+    public bool HasBrevo => !string.IsNullOrWhiteSpace(_brevoApiKey) && !string.IsNullOrWhiteSpace(_senderEmail);
+    public bool HasSmtp => !string.IsNullOrWhiteSpace(_senderEmail) && !string.IsNullOrWhiteSpace(_smtpPassword);
+    public bool IsConfigured => HasBrevo || HasSmtp;
 
     public void SendRegisterNotificationInBackground(string toEmail, string fullName)
     {
@@ -47,7 +56,7 @@ public class EmailNotificationService
                     </div>
                     <p>Bạn có thể sử dụng tài khoản này trên cả <strong>điện thoại Android</strong> lẫn <strong>iPhone (iOS)</strong>, toàn bộ lịch học sẽ tự động đồng bộ giữa các thiết bị.</p>"
             );
-            await SendHtmlEmailAsync(toEmail, subject, html);
+            await SendHtmlEmailAsync(toEmail, fullName, subject, html);
         });
     }
 
@@ -70,17 +79,65 @@ public class EmailNotificationService
                     </div>
                     <p style='color:#5F6D82;font-size:13px;'>Nếu đây chính là bạn, bạn không cần làm gì thêm. Chúc bạn có một ngày học tập hiệu quả!</p>"
             );
-            await SendHtmlEmailAsync(toEmail, subject, html);
+            await SendHtmlEmailAsync(toEmail, fullName, subject, html);
         });
     }
 
-    private async Task SendHtmlEmailAsync(string toEmail, string subject, string htmlBody)
+    private async Task SendHtmlEmailAsync(string toEmail, string toName, string subject, string htmlBody)
+    {
+        if (HasBrevo)
+        {
+            await SendViaBrevoHttpsAsync(toEmail, toName, subject, htmlBody);
+            return;
+        }
+
+        if (HasSmtp)
+        {
+            await SendViaSmtpAsync(toEmail, subject, htmlBody);
+        }
+    }
+
+    private async Task SendViaBrevoHttpsAsync(string toEmail, string toName, string subject, string htmlBody)
+    {
+        try
+        {
+            var payload = new
+            {
+                sender = new { name = "TKB Cấp 2", email = _senderEmail },
+                to = new[] { new { email = toEmail, name = string.IsNullOrWhiteSpace(toName) ? toEmail : toName } },
+                subject,
+                htmlContent = htmlBody
+            };
+
+            using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.brevo.com/v3/smtp/email");
+            req.Headers.Add("api-key", _brevoApiKey);
+            req.Headers.Add("accept", "application/json");
+            req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+            using var res = await Http.SendAsync(req);
+            var body = await res.Content.ReadAsStringAsync();
+            if (res.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"[TKB Cấp 2 Email] Đã gửi thành công qua Brevo HTTPS tới {toEmail} ({subject})");
+            }
+            else
+            {
+                Console.WriteLine($"[TKB Cấp 2 Email LỖI Brevo {(int)res.StatusCode}] {body}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[TKB Cấp 2 Email LỖI Brevo] {ex.Message}");
+        }
+    }
+
+    private async Task SendViaSmtpAsync(string toEmail, string subject, string htmlBody)
     {
         try
         {
             using var message = new MailMessage
             {
-                From = new MailAddress(_smtpEmail, "TKB Cấp 2"),
+                From = new MailAddress(_senderEmail, "TKB Cấp 2"),
                 Subject = subject,
                 Body = htmlBody,
                 IsBodyHtml = true
@@ -89,7 +146,7 @@ public class EmailNotificationService
 
             using var client = new SmtpClient(_smtpHost, _smtpPort)
             {
-                Credentials = new NetworkCredential(_smtpEmail, _smtpPassword),
+                Credentials = new NetworkCredential(_senderEmail, _smtpPassword),
                 EnableSsl = true,
                 Timeout = 15000
             };
@@ -99,7 +156,8 @@ public class EmailNotificationService
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[TKB Cấp 2 Email LỖI] Không gửi được email tới {toEmail}: {ex.Message}");
+            var inner = ex.InnerException != null ? $" -> {ex.InnerException.Message}" : "";
+            Console.WriteLine($"[TKB Cấp 2 Email LỖI SMTP] Không gửi được tới {toEmail}: {ex.Message}{inner}");
         }
     }
 
