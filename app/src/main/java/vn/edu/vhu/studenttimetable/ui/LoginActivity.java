@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -169,6 +170,9 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel.getLoginSuccess().observe(this, success -> {
             if (Boolean.TRUE.equals(success)) {
+                String email = etLoginEmail.getText() != null ? etLoginEmail.getText().toString().trim() : "";
+                String actionLabel = isRegisterMode ? "Đăng ký thành công!" : "Đăng nhập thành công!";
+                Toast.makeText(this, actionLabel + " 📧 Đã gửi thông báo tới " + email, Toast.LENGTH_LONG).show();
                 startActivity(new Intent(this, MainActivity.class));
                 finish();
             }

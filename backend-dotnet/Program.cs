@@ -1,6 +1,7 @@
 using System.Text.Json;
 using StudentTimetable.Api.Data;
 using StudentTimetable.Api.Models;
+using StudentTimetable.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.AddSingleton<PostgresRepository>();
+builder.Services.AddSingleton<EmailNotificationService>();
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5288";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
@@ -92,7 +94,7 @@ app.MapGet("/api/health", async (PostgresRepository db) =>
     }
 });
 
-app.MapPost("/api/auth/register", async (RegisterRequest req, PostgresRepository db) =>
+app.MapPost("/api/auth/register", async (RegisterRequest req, PostgresRepository db, EmailNotificationService mailer) =>
 {
     if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.FullName) || string.IsNullOrWhiteSpace(req.Password))
     {
@@ -104,10 +106,15 @@ app.MapPost("/api/auth/register", async (RegisterRequest req, PostgresRepository
     }
 
     var res = await db.RegisterAsync(req);
-    return res.Success ? Results.Ok(res) : Results.Conflict(res);
+    if (res.Success)
+    {
+        mailer.SendRegisterNotificationInBackground(res.Email, res.FullName);
+        return Results.Ok(res);
+    }
+    return Results.Conflict(res);
 });
 
-app.MapPost("/api/auth/login", async (LoginRequest req, PostgresRepository db) =>
+app.MapPost("/api/auth/login", async (LoginRequest req, PostgresRepository db, EmailNotificationService mailer) =>
 {
     if (string.IsNullOrWhiteSpace(req.Email) || string.IsNullOrWhiteSpace(req.Password))
     {
@@ -119,7 +126,12 @@ app.MapPost("/api/auth/login", async (LoginRequest req, PostgresRepository db) =
     }
 
     var res = await db.LoginAsync(req);
-    return res.Success ? Results.Ok(res) : Results.Unauthorized();
+    if (res.Success)
+    {
+        mailer.SendLoginNotificationInBackground(res.Email, res.FullName);
+        return Results.Ok(res);
+    }
+    return Results.Unauthorized();
 });
 
 app.MapPost("/api/sync", async (SyncRequest req, PostgresRepository db) =>
