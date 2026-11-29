@@ -200,11 +200,12 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card Trạng thái Đồng bộ API .NET + PostgreSQL + SQLite Offline -->
+            <!-- Card Trạng thái Đồng bộ (Ẩn UI — đồng bộ tự động ngầm 100%) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:visibility="gone"
                 app:cardBackgroundColor="@color/session_morning_bg"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="1dp"
