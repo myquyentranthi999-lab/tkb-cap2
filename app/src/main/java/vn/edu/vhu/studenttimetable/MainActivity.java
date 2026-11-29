@@ -25,6 +25,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import vn.edu.vhu.studenttimetable.data.AppUpdateChecker;
 import vn.edu.vhu.studenttimetable.notification.ReminderScheduler;
 import vn.edu.vhu.studenttimetable.ui.HomeFragment;
 import vn.edu.vhu.studenttimetable.ui.ScheduleFormActivity;
@@ -111,6 +112,7 @@ public class MainActivity extends AppCompatActivity {
         switchToTab(TAB_HOME);
         requestNotificationPermissionIfNeeded();
         ReminderScheduler.rescheduleAll(this);
+        AppUpdateChecker.checkForUpdates(this, false);
     }
 
     private void requestNotificationPermissionIfNeeded() {
