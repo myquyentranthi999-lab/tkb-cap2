@@ -98,6 +98,25 @@
       transform: translateY(-2px);
       box-shadow: 0 16px 34px rgba(10, 35, 85, 0.34);
     }
+    .btn-ios {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.16);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 16.5px;
+      padding: 15px 24px;
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.55);
+      backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .btn-ios:hover {
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.25);
+    }
     .qr-card {
       display: flex;
       align-items: center;
@@ -231,16 +250,20 @@
 
         <div class="cta-box">
           <a id="downloadBtn" class="btn-download" href="./TKB-Cap2-v2.0.apk" download>
-            <span>⬇️ Tải miễn phí cho Android (.APK)</span>
+            <span>⬇️ Tải cho Android (.APK)</span>
+          </a>
+
+          <a class="btn-ios" href="./app/">
+            <span>📱 Dùng / Cài trên iPhone (iOS)</span>
           </a>
 
           <div class="qr-card">
             <img id="qrImg" alt="Mã QR tải ứng dụng" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://github.com" />
-            <small><strong>Quét mã QR</strong> bằng camera điện thoại Android để tải về ngay</small>
+            <small><strong>Quét mã QR</strong> bằng iPhone hoặc Android để cài đặt ngay</small>
           </div>
         </div>
-        <p style="margin-top: 14px; font-size: 13px; opacity: 0.82;">
-          ✓ Phiên bản 2.0 • ✓ Hỗ trợ Android 7.0+ • ✓ 100% Miễn phí &amp; Không quảng cáo
+        <p style="margin-top: 14px; font-size: 13px; opacity: 0.86;">
+          ✓ Phiên bản 2.0 • ✓ Hỗ trợ cả Android &amp; iPhone (iOS) • ✓ Đồng bộ đám mây 100% Miễn phí
         </p>
       </div>
 
@@ -344,8 +367,30 @@
 
   <section class="section" style="padding-top: 8px;">
     <div class="container">
+      <div class="steps-box" style="margin-bottom: 20px;">
+        <h2 style="font-size: 22px; margin-bottom: 20px;">🍎 Hướng dẫn cài đặt trên iPhone / iPad (iOS — 15 giây)</h2>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <strong>Mở bản iPhone:</strong> Nhấn nút <em>“📱 Dùng / Cài trên iPhone (iOS)”</em> phía trên bằng trình duyệt <strong>Safari</strong>.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <strong>Thêm vào Màn hình chính:</strong> Bấm nút <strong>Chia sẻ (biểu tượng mũi tên lên ⬆️)</strong> ở thanh dưới cùng Safari → kéo xuống chọn <strong>“Thêm vào MH chính” (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <strong>Dùng như app thật:</strong> Biểu tượng <strong>TKB Cấp 2</strong> xuất hiện ngay trên màn hình chính iPhone, mở full màn hình và đồng bộ chung dữ liệu đám mây với máy Android!
+          </div>
+        </div>
+      </div>
+
       <div class="steps-box">
-        <h2 style="font-size: 22px; margin-bottom: 20px;">📲 Hướng dẫn cài đặt nhanh trên điện thoại Android (30 giây)</h2>
+        <h2 style="font-size: 22px; margin-bottom: 20px;">🤖 Hướng dẫn cài đặt trên điện thoại Android (30 giây)</h2>
         <div class="step-item">
           <div class="step-num">1</div>
           <div>
@@ -373,12 +418,12 @@
   </footer>
 
   <script>
-    // Tự động cập nhật mã QR trỏ thẳng tới link tải file APK trên trang web thực tế
+    // Mã QR trỏ tới trang chủ tải app để cả iPhone lẫn Android quét xong đều chọn đúng nút cài đặt
     (function () {
-      var apkUrl = new URL("./TKB-Cap2-v2.0.apk", window.location.href).href;
+      var pageUrl = window.location.href.split("#")[0];
       var qr = document.getElementById("qrImg");
       if (qr && window.location.protocol.indexOf("http") === 0) {
-        qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(apkUrl);
+        qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(pageUrl);
       }
     })();
   </script>

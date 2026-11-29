@@ -1,0 +1,19 @@
+{
+  "name": "TKB Cấp 2 — Thời Khóa Biểu THCS",
+  "short_name": "TKB Cấp 2",
+  "description": "Ứng dụng Thời Khóa Biểu Cấp 2 (Lớp 6–9) đồng bộ đám mây trên cả iPhone và Android.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F7FC",
+  "theme_color": "#1D6FE8",
+  "icons": [
+    {
+      "src": "../logo_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

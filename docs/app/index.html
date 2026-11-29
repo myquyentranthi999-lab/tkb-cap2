@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TKB Cấp 2</title>
+  <meta name="theme-color" content="#1D6FE8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TKB Cấp 2" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="../logo_icon.png" />
+  <link rel="apple-touch-icon" href="../logo_icon.png" />
+  <style>
+    :root {
+      --primary: #1D6FE8;
+      --primary-dark: #1453B8;
+      --bg: #F4F7FC;
+      --surface: #FFFFFF;
+      --text: #1A2332;
+      --muted: #5F6D82;
+      --border: #E5ECF6;
+      --danger: #E11D48;
+      --morning-bg: #E8F2FF; --morning-fg: #1D6FE8; --morning-bd: #BBD8FF;
+      --afternoon-bg: #E3F8F0; --afternoon-fg: #0D9468; --afternoon-bd: #A7ECDC;
+      --evening-bg: #F0EBFF; --evening-fg: #6C3CE9; --evening-bd: #D3C4FF;
+      --makeup-bg: #FFF1D6; --makeup-fg: #E8590C; --makeup-bd: #FFA94D;
+      --off-bg: #FFE4EA; --off-fg: #E11D48; --off-bd: #FDA4AF;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      box-shadow: 0 0 40px rgba(15, 35, 75, 0.08);
+      position: relative;
+      overflow-x: hidden;
+    }
+    .hidden { display: none !important; }
+
+    /* AUTH SCREEN */
+    .auth-screen {
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #1D6FE8 0%, #2575FC 34%, var(--bg) 34%);
+      padding: calc(var(--safe-top) + 28px) 20px calc(var(--safe-bottom) + 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .auth-logo {
+      width: 72px; height: 72px; border-radius: 20px;
+      box-shadow: 0 10px 26px rgba(10,30,80,0.28);
+      margin-bottom: 12px;
+    }
+    .auth-brand { color: #fff; font-size: 23px; font-weight: 800; }
+    .auth-sub { color: rgba(255,255,255,0.88); font-size: 13.5px; margin-bottom: 22px; }
+    .auth-card {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 22px 20px;
+      box-shadow: 0 12px 32px rgba(18, 45, 95, 0.12);
+    }
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: #EDF2FA; border-radius: 14px; padding: 4px; margin-bottom: 18px;
+    }
+    .seg-tab {
+      border: none; background: transparent; padding: 10px; border-radius: 11px;
+      font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer;
+    }
+    .seg-tab.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(29,111,232,0.28); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      border: 1.5px solid #DCE5F2; background: #F8FAFE;
+      font-size: 15px; color: var(--text); outline: none; font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--primary); background: #fff;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 14px; padding: 14px 16px;
+      font-size: 15.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(29,111,232,0.25); }
+    .btn-primary:disabled { opacity: 0.65; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid #C8DCFA; }
+    .btn-danger { background: #FFF0F3; color: var(--danger); border: 1.5px solid #FECDD6; }
+    .err-box {
+      background: #FFF0F3; color: var(--danger); border: 1px solid #FECDD6;
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; margin-bottom: 14px;
+    }
+    .status-pill {
+      margin-top: 16px; font-size: 12.5px; color: var(--muted); text-align: center;
+      padding: 6px 12px; background: #fff; border-radius: 99px; border: 1px solid var(--border);
+    }
+
+    /* MAIN APP */
+    .app-shell {
+      min-height: 100dvh;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+    .top-header {
+      background: linear-gradient(135deg, #1557C8, #2575FC);
+      color: #fff;
+      padding: calc(var(--safe-top) + 16px) 18px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .header-left h2 { font-size: 20px; font-weight: 800; }
+    .header-left p { font-size: 13px; opacity: 0.88; margin-top: 2px; }
+    .avatar-btn {
+      width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.65);
+      background: rgba(255,255,255,0.22); color: #fff; font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; flex-shrink: 0;
+    }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .ios-tip {
+      margin: 12px 16px 0;
+      background: #E8F2FF; border: 1px solid #BBD8FF; color: #1453B8;
+      border-radius: 16px; padding: 12px 14px; font-size: 12.5px; line-height: 1.45;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .ios-tip button {
+      border: none; background: transparent; color: #1453B8; font-weight: 800; font-size: 16px; cursor: pointer;
+    }
+
+    .content { padding: 16px; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+    }
+    .pill {
+      font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 9px;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface); border-radius: 18px; padding: 14px 10px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* DAY STRIP */
+    .day-strip {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px;
+    }
+    .day-chip {
+      border: 1.5px solid var(--border); background: #fff; border-radius: 13px;
+      padding: 9px 2px; text-align: center; cursor: pointer;
+      font-size: 12.5px; font-weight: 700; color: var(--muted);
+    }
+    .day-chip.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29,111,232,0.28);
+    }
+    .day-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--primary);
+      margin: 4px auto 0; opacity: 0.7;
+    }
+    .day-chip.active .day-dot { background: #fff; }
+
+    /* SCHEDULE CARD */
+    .sch-card {
+      border-radius: 18px; padding: 14px; margin-bottom: 11px;
+      border-left: 5px solid; background: #fff;
+      box-shadow: 0 3px 12px rgba(20, 45, 90, 0.05);
+      cursor: pointer;
+    }
+    .sch-card.morning { background: var(--morning-bg); border-color: var(--morning-fg); }
+    .sch-card.afternoon { background: var(--afternoon-bg); border-color: var(--afternoon-fg); }
+    .sch-card.evening { background: var(--evening-bg); border-color: var(--evening-fg); }
+    .sch-card.makeup { background: var(--makeup-bg); border: 2px solid var(--makeup-bd); border-left: 5px solid var(--makeup-fg); }
+    .sch-card.off { background: var(--off-bg); border: 2px solid var(--off-bd); border-left: 5px solid var(--off-fg); }
+    .sch-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .sch-time { font-weight: 800; font-size: 14px; }
+    .sch-badge { color: #fff; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+    .sch-title { font-size: 16.5px; font-weight: 800; margin-bottom: 3px; }
+    .sch-meta { font-size: 12.5px; color: var(--muted); }
+    .sch-note {
+      margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    }
+
+    /* SUBJECT CARD */
+    .sub-card {
+      background: #fff; border-radius: 18px; padding: 14px; margin-bottom: 10px;
+      border: 1px solid var(--border); display: flex; align-items: center; gap: 12px;
+      cursor: pointer;
+    }
+    .sub-icon {
+      width: 44px; height: 44px; border-radius: 14px; color: #fff; font-weight: 800;
+      font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sub-info { flex: 1; min-width: 0; }
+    .sub-name { font-weight: 800; font-size: 15.5px; }
+    .sub-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .empty-box {
+      background: #fff; border-radius: 20px; padding: 28px 18px; text-align: center;
+      border: 1.5px dashed #CFDCEB; color: var(--muted); font-size: 14px;
+    }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .section-head h3 { font-size: 16.5px; font-weight: 800; }
+    .mini-btn {
+      border: none; background: var(--primary); color: #fff; font-weight: 700;
+      font-size: 13px; padding: 8px 13px; border-radius: 11px; cursor: pointer;
+    }
+    .mini-btn.soft { background: #E8F2FF; color: var(--primary-dark); }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 520px;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; font-weight: 700;
+      color: var(--muted); cursor: pointer; padding: 4px;
+    }
+    .nav-btn span.ico { font-size: 20px; line-height: 1; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 25, 45, 0.5);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 100;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+      background: #fff; border-top-left-radius: 26px; border-top-right-radius: 26px;
+      padding: 20px 20px calc(24px + var(--safe-bottom));
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+    }
+    .modal-head h3 { font-size: 18px; font-weight: 800; }
+    .close-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: #EEF3FA; font-size: 18px; font-weight: 800; cursor: pointer; color: var(--muted);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toast {
+      position: fixed; top: calc(var(--safe-top) + 14px); left: 50%; transform: translateX(-50%);
+      background: #1A2332; color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      max-width: 90%; text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <img class="auth-logo" src="../logo_icon.png" alt="Logo TKB Cấp 2" />
+    <div class="auth-brand">TKB Cấp 2</div>
+    <div class="auth-sub">Đồng bộ đám mây giữa iPhone &amp; Android</div>
+
+    <div class="auth-card">
+      <div class="seg-tabs">
+        <button id="tabLogin" class="seg-tab active" onclick="setAuthMode(false)">Đăng nhập</button>
+        <button id="tabRegister" class="seg-tab" onclick="setAuthMode(true)">Đăng ký</button>
+      </div>
+
+      <div id="authError" class="err-box hidden"></div>
+
+      <div id="groupFullName" class="field hidden">
+        <label>Họ và tên học sinh *</label>
+        <input id="inFullName" type="text" placeholder="VD: Nguyễn Minh Anh" />
+      </div>
+      <div class="field">
+        <label>Email *</label>
+        <input id="inEmail" type="email" placeholder="VD: hocsinh@gmail.com" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label>Mật khẩu *</label>
+        <input id="inPassword" type="password" placeholder="Ít nhất 6 ký tự" autocomplete="current-password" />
+      </div>
+
+      <button id="btnAuthSubmit" class="btn btn-primary" onclick="submitAuth()">Đăng nhập</button>
+    </div>
+
+    <div id="authStatus" class="status-pill">⚪ Đang kết nối máy chủ đám mây...</div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <div class="top-header">
+      <div class="header-row">
+        <div class="header-left">
+          <h2 id="hdrTitle">Xin chào!</h2>
+          <p id="hdrSubtitle">Học sinh THCS</p>
+        </div>
+        <button class="avatar-btn" id="hdrAvatar" onclick="switchTab('account')">HS</button>
+      </div>
+    </div>
+
+    <div id="iosInstallTip" class="ios-tip hidden">
+      <div>
+        <strong>📲 Cài icon ra màn hình chính iPhone:</strong><br/>
+        Bấm nút <strong>Chia sẻ (⬆️)</strong> ở thanh dưới Safari → chọn <strong>“Thêm vào MH chính”</strong> để dùng full màn hình như app thật!
+      </div>
+      <button onclick="dismissIosTip()">✕</button>
+    </div>
+
+    <!-- TAB: HOME -->
+    <div id="viewHome" class="content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statToday">0</div>
+          <div class="stat-lbl">Tiết hôm nay</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statWeek">0</div>
+          <div class="stat-lbl">Tiết / tuần</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statSubjects">0</div>
+          <div class="stat-lbl">Môn học</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="pill" style="background:#E8F2FF;color:#1D6FE8;">☀️ Sáng</span>
+        <span class="pill" style="background:#E3F8F0;color:#0D9468;">🌤️ Chiều</span>
+        <span class="pill" style="background:#F0EBFF;color:#6C3CE9;">🌙 Tối</span>
+        <span class="pill" style="background:#FFF1D6;color:#E8590C;border:1px solid #E8590C;">🔥 Học bù</span>
+        <span class="pill" style="background:#FFE4EA;color:#E11D48;border:1px solid #E11D48;">🎉 Được nghỉ</span>
+      </div>
+
+      <div class="section-head">
+        <h3 id="homeTodayHeading">Lịch học hôm nay</h3>
+        <button class="mini-btn" onclick="openScheduleModal()">+ Thêm tiết</button>
+      </div>
+      <div id="homeScheduleList"></div>
+    </div>
+
+    <!-- TAB: TIMETABLE -->
+    <div id="viewTimetable" class="content hidden">
+      <div class="day-strip" id="dayStrip"></div>
+      <div class="section-head">
+        <h3 id="selectedDayTitle">Thứ 2</h3>
+        <button class="mini-btn" onclick="openScheduleModal()">+ Thêm tiết học</button>
+      </div>
+      <div id="dayScheduleList"></div>
+    </div>
+
+    <!-- TAB: SUBJECTS -->
+    <div id="viewSubjects" class="content hidden">
+      <div class="section-head">
+        <h3>Danh sách môn học</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="mini-btn soft" onclick="seedTHCSSubjects()">✨ Chuẩn THCS</button>
+          <button class="mini-btn" onclick="openSubjectModal()">+ Thêm</button>
+        </div>
+      </div>
+      <div id="subjectList"></div>
+    </div>
+
+    <!-- TAB: ACCOUNT -->
+    <div id="viewAccount" class="content hidden">
+      <div class="auth-card" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <div class="avatar-btn" id="accAvatar" style="width:60px;height:60px;background:var(--primary);font-size:20px;border:none;" onclick="document.getElementById('avatarFile').click()">HS</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;font-size:17px;" id="accName">Học sinh</div>
+            <div style="font-size:13px;color:var(--muted);" id="accEmail">email@gmail.com</div>
+            <div style="font-size:12px;color:var(--primary);font-weight:700;margin-top:3px;" id="accClass">🎒 Học sinh THCS</div>
+          </div>
+        </div>
+        <input id="avatarFile" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+        <div class="row-2" style="margin-bottom:10px;">
+          <button class="btn btn-outline" style="padding:10px;font-size:13.5px;" onclick="document.getElementById('avatarFile').click()">🖼️ Đổi ảnh đại diện</button>
+          <button class="btn btn-outline" style="padding:10px;font-size:13.5px;" onclick="openProfileModal()">✏️ Sửa hồ sơ</button>
+        </div>
+      </div>
+
+      <div class="auth-card" style="background:var(--morning-bg);border:1.5px solid var(--morning-bd);margin-bottom:14px;">
+        <div style="font-weight:800;color:var(--primary-dark);font-size:14.5px;margin-bottom:5px;">☁️ Đồng bộ đám mây (iPhone ⇄ Android)</div>
+        <div id="accSyncStatus" style="font-size:13px;font-weight:700;margin-bottom:12px;">🟢 Đã kết nối đám mây</div>
+        <button class="btn btn-primary" style="padding:11px;font-size:14px;" onclick="syncWithCloud(true)">🔄 Đồng bộ ngay</button>
+      </div>
+
+      <button class="btn btn-danger" onclick="logout()">🚪 Đăng xuất</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="navHome" onclick="switchTab('home')"><span class="ico">🏠</span>Hôm nay</button>
+      <button class="nav-btn" id="navTimetable" onclick="switchTab('timetable')"><span class="ico">📅</span>Lịch học</button>
+      <button class="nav-btn" id="navSubjects" onclick="switchTab('subjects')"><span class="ico">📚</span>Môn học</button>
+      <button class="nav-btn" id="navAccount" onclick="switchTab('account')"><span class="ico">👤</span>Tài khoản</button>
+    </nav>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API_BASE = "https://tkb-cap2.onrender.com";
+    const STORAGE_KEY = "tkb_cap2_pwa_state_v1";
+    const DAY_NAMES = ["", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+    const DAY_SHORT = ["", "T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    const SUBJECT_COLORS = [
+      "#1D6FE8", "#0D9468", "#7C3AED", "#E8590C", "#E11D48", "#0891B2",
+      "#CA8A04", "#4F46E5", "#16A34A", "#DB2777", "#9333EA", "#2563EB"
+    ];
+    const THCS_PRESETS = [
+      { name: "Toán", code: "TOAN", credits: 4, lecturer: "Giáo viên Toán" },
+      { name: "Ngữ văn", code: "NV", credits: 4, lecturer: "Giáo viên Ngữ văn" },
+      { name: "Tiếng Anh", code: "TA", credits: 3, lecturer: "Giáo viên Tiếng Anh" },
+      { name: "Khoa học tự nhiên", code: "KHTN", credits: 4, lecturer: "Giáo viên KHTN" },
+      { name: "Lịch sử và Địa lý", code: "LSDL", credits: 3, lecturer: "Giáo viên Sử - Địa" },
+      { name: "Giáo dục công dân", code: "GDCD", credits: 1, lecturer: "Giáo viên GDCD" },
+      { name: "Tin học", code: "TIN", credits: 1, lecturer: "Giáo viên Tin học" },
+      { name: "Công nghệ", code: "CN", credits: 1, lecturer: "Giáo viên Công nghệ" },
+      { name: "Giáo dục thể chất", code: "GDTC", credits: 2, lecturer: "Giáo viên Thể chất" },
+      { name: "Âm nhạc", code: "AN", credits: 1, lecturer: "Giáo viên Âm nhạc" },
+      { name: "Mỹ thuật", code: "MT", credits: 1, lecturer: "Giáo viên Mỹ thuật" },
+      { name: "Hoạt động trải nghiệm", code: "HDTN", credits: 3, lecturer: "Giáo viên Chủ nhiệm" }
+    ];
+
+    let isRegisterMode = false;
+    let currentTab = "home";
+    let selectedDay = getTodayDayOfWeek();
+    let state = loadState();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    function getTodayDayOfWeek() {
+      const d = new Date().getDay();
+      return d === 0 ? 7 : d;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        loggedIn: false,
+        email: "",
+        fullName: "",
+        className: "Học sinh THCS",
+        password: "",
+        avatarBase64: "",
+        subjects: [],
+        schedules: [],
+        notifications: [],
+        deletedSubjectIds: [],
+        deletedScheduleIds: [],
+        deletedNotificationIds: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function uuid() {
+      return "pwa-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function getInitials(name) {
+      const parts = (name || "HS").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return (parts[0] || "HS").slice(0, 2).toUpperCase();
+    }
+
+    function resolveSubjectColor(name) {
+      let h = 0;
+      const s = (name || "").toLowerCase().trim();
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return h % SUBJECT_COLORS.length;
+    }
+
+    function getSessionInfo(sch) {
+      if (sch.sessionType === "MAKEUP") {
+        return { cls: "makeup", badge: "🔥 BUỔI HỌC BÙ", badgeBg: "#E8590C", noteBg: "#FFE3B3", noteFg: "#E8590C", prefix: "📝 Buổi học bù: " };
+      }
+      if (sch.sessionType === "OFF") {
+        return { cls: "off", badge: "🎉 ĐƯỢC NGHỈ", badgeBg: "#E11D48", noteBg: "#FECDD6", noteFg: "#E11D48", prefix: "📝 Buổi được nghỉ: " };
+      }
+      const mins = parseMins(sch.startTime);
+      if (mins < 12 * 60) return { cls: "morning", badge: "☀️ Buổi sáng", badgeBg: "#1D6FE8", noteBg: "#DCEBFF", noteFg: "#1453B8", prefix: "📝 " };
+      if (mins < 17 * 60 + 30) return { cls: "afternoon", badge: "🌤️ Buổi chiều", badgeBg: "#0D9468", noteBg: "#C9F2E3", noteFg: "#0A7553", prefix: "📝 " };
+      return { cls: "evening", badge: "🌙 Buổi tối", badgeBg: "#6C3CE9", noteBg: "#E3D9FF", noteFg: "#5327C4", prefix: "📝 " };
+    }
+
+    function parseMins(hhmm) {
+      const p = (hhmm || "07:00").split(":");
+      return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function timeNow() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    async function apiFetch(path, options = {}) {
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 55000);
+      try {
+        const res = await fetch(API_BASE + path, {
+          ...options,
+          headers: { "Content-Type": "application/json", "Accept": "application/json", ...(options.headers || {}) },
+          signal: controller.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function setSyncLabel(text) {
+      const a = document.getElementById("authStatus");
+      const b = document.getElementById("accSyncStatus");
+      if (a) a.textContent = text;
+      if (b) b.textContent = text;
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await apiFetch("/api/health");
+        if (res.ok) setSyncLabel("🟢 Đã kết nối đám mây (" + timeNow() + ")");
+        else setSyncLabel("🟠 Máy chủ đang khởi động...");
+      } catch (e) {
+        setSyncLabel("🟠 Chế độ Ngoại tuyến — Tự đồng bộ khi có mạng");
+      }
+    }
+
+    function setAuthMode(reg) {
+      isRegisterMode = reg;
+      document.getElementById("tabLogin").classList.toggle("active", !reg);
+      document.getElementById("tabRegister").classList.toggle("active", reg);
+      document.getElementById("groupFullName").classList.toggle("hidden", !reg);
+      document.getElementById("btnAuthSubmit").textContent = reg ? "Đăng ký tài khoản" : "Đăng nhập";
+      document.getElementById("authError").classList.add("hidden");
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById("inEmail").value.trim().toLowerCase();
+      const password = document.getElementById("inPassword").value;
+      const fullName = document.getElementById("inFullName").value.trim();
+      const err = document.getElementById("authError");
+      err.classList.add("hidden");
+
+      if (isRegisterMode && !fullName) return showAuthErr("Vui lòng nhập họ và tên học sinh.");
+      if (!email || !email.includes("@")) return showAuthErr("Vui lòng nhập địa chỉ email hợp lệ.");
+      if (!password || password.length < 6) return showAuthErr("Mật khẩu phải có ít nhất 6 ký tự.");
+
+      const btn = document.getElementById("btnAuthSubmit");
+      btn.disabled = true;
+      btn.textContent = "Đang kết nối đám mây...";
+
+      try {
+        const endpoint = isRegisterMode ? "/api/auth/register" : "/api/auth/login";
+        const body = isRegisterMode
+          ? { email, fullName, password, className: "Học sinh THCS" }
+          : { email, password };
+        const res = await apiFetch(endpoint, { method: "POST", body: JSON.stringify(body) });
+
+        if (res.ok && res.data && res.data.success !== false) {
+          state = {
+            loggedIn: true,
+            email,
+            fullName: res.data.fullName || fullName || "Học sinh",
+            className: res.data.className || "Học sinh THCS",
+            password,
+            avatarBase64: res.data.avatarBase64 || "",
+            subjects: res.data.subjects || [],
+            schedules: res.data.schedules || [],
+            notifications: res.data.notifications || [],
+            deletedSubjectIds: [],
+            deletedScheduleIds: [],
+            deletedNotificationIds: []
+          };
+          saveState();
+          setSyncLabel("🟢 Đã đồng bộ đám mây lúc " + timeNow());
+          enterApp();
+        } else {
+          showAuthErr((res.data && res.data.message) || "Email hoặc mật khẩu không chính xác.");
+        }
+      } catch (e) {
+        showAuthErr("Không thể kết nối máy chủ (có thể đang đánh thức Render, thử bấm lại sau vài giây).");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isRegisterMode ? "Đăng ký tài khoản" : "Đăng nhập";
+      }
+    }
+
+    function showAuthErr(msg) {
+      const err = document.getElementById("authError");
+      err.textContent = msg;
+      err.classList.remove("hidden");
+    }
+
+    async function syncWithCloud(showFeedback = false) {
+      if (!state.loggedIn) return;
+      if (showFeedback) setSyncLabel("🔄 Đang đồng bộ với đám mây...");
+      try {
+        const res = await apiFetch("/api/sync", {
+          method: "POST",
+          body: JSON.stringify({
+            email: state.email,
+            fullName: state.fullName,
+            className: state.className,
+            avatarBase64: state.avatarBase64 || "",
+            password: state.password,
+            deletedSubjectIds: state.deletedSubjectIds || [],
+            deletedScheduleIds: state.deletedScheduleIds || [],
+            deletedNotificationIds: state.deletedNotificationIds || [],
+            subjects: state.subjects || [],
+            schedules: state.schedules || [],
+            notifications: state.notifications || []
+          })
+        });
+        if (res.ok && res.data) {
+          state.subjects = res.data.subjects || state.subjects;
+          state.schedules = res.data.schedules || state.schedules;
+          state.notifications = res.data.notifications || state.notifications;
+          state.deletedSubjectIds = [];
+          state.deletedScheduleIds = [];
+          state.deletedNotificationIds = [];
+          saveState();
+          setSyncLabel("🟢 Đã đồng bộ đám mây lúc " + timeNow());
+          renderAll();
+          if (showFeedback) showToast("Đã đồng bộ dữ liệu thành công!");
+        }
+      } catch (e) {
+        setSyncLabel("🟠 Đã lưu trên máy — Tự đồng bộ khi có mạng");
+        if (showFeedback) showToast("Đang ngoại tuyến, dữ liệu đã được lưu tạm trên máy.");
+      }
+    }
+
+    function enterApp() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (isIos && !isStandalone && !localStorage.getItem("hide_ios_tip")) {
+        document.getElementById("iosInstallTip").classList.remove("hidden");
+      }
+      renderAll();
+    }
+
+    function dismissIosTip() {
+      localStorage.setItem("hide_ios_tip", "1");
+      document.getElementById("iosInstallTip").classList.add("hidden");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["Home", "Timetable", "Subjects", "Account"].forEach((t) => {
+        const key = t.toLowerCase();
+        document.getElementById("view" + t).classList.toggle("hidden", key !== tab);
+        document.getElementById("nav" + t).classList.toggle("active", key === tab);
+      });
+      renderAll();
+    }
+
+    function renderAvatar(el) {
+      if (state.avatarBase64) {
+        el.innerHTML = `<img src="data:image/jpeg;base64,${state.avatarBase64}" alt="Avatar" />`;
+      } else {
+        el.textContent = getInitials(state.fullName);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("hdrTitle").textContent = "Chào " + (state.fullName || "bạn") + " 👋";
+      document.getElementById("hdrSubtitle").textContent = (state.className || "Học sinh THCS") + " • " + DAY_NAMES[getTodayDayOfWeek()];
+      renderAvatar(document.getElementById("hdrAvatar"));
+
+      const today = getTodayDayOfWeek();
+      const todaySch = getSchedulesForDay(today);
+      document.getElementById("statToday").textContent = todaySch.length;
+      document.getElementById("statWeek").textContent = (state.schedules || []).length;
+      document.getElementById("statSubjects").textContent = (state.subjects || []).length;
+      document.getElementById("homeTodayHeading").textContent = "Lịch học " + DAY_NAMES[today];
+      document.getElementById("homeScheduleList").innerHTML = renderScheduleCards(todaySch);
+
+      // Day strip
+      let stripHtml = "";
+      for (let d = 1; d <= 7; d++) {
+        const has = getSchedulesForDay(d).length > 0;
+        stripHtml += `<button class="day-chip ${d === selectedDay ? "active" : ""}" onclick="selectDay(${d})">${DAY_SHORT[d]}${has ? '<div class="day-dot"></div>' : ''}</button>`;
+      }
+      document.getElementById("dayStrip").innerHTML = stripHtml;
+      document.getElementById("selectedDayTitle").textContent = DAY_NAMES[selectedDay];
+      document.getElementById("dayScheduleList").innerHTML = renderScheduleCards(getSchedulesForDay(selectedDay));
+
+      // Subjects
+      const subs = state.subjects || [];
+      if (!subs.length) {
+        document.getElementById("subjectList").innerHTML = `<div class="empty-box">Chưa có môn học nào.<br/>Nhấn <strong>✨ Chuẩn THCS</strong> để thêm nhanh 12 môn chuẩn GDPT 2018!</div>`;
+      } else {
+        document.getElementById("subjectList").innerHTML = subs.map((s) => {
+          const color = SUBJECT_COLORS[(s.colorIndex ?? resolveSubjectColor(s.name)) % SUBJECT_COLORS.length];
+          return `<div class="sub-card" onclick="openSubjectModal('${s.id}')">
+            <div class="sub-icon" style="background:${color};">${escapeHtml(s.initials || getInitials(s.name))}</div>
+            <div class="sub-info">
+              <div class="sub-name">${escapeHtml(s.name)}</div>
+              <div class="sub-meta">${escapeHtml(s.lecturer || "Chưa cập nhật GV")} • ${s.credits || 2} tiết/tuần</div>
+            </div>
+            <span style="color:var(--muted);font-weight:800;">›</span>
+          </div>`;
+        }).join("");
+      }
+
+      // Account
+      document.getElementById("accName").textContent = state.fullName || "Học sinh";
+      document.getElementById("accEmail").textContent = state.email || "";
+      document.getElementById("accClass").textContent = "🎒 " + (state.className || "Học sinh THCS");
+      renderAvatar(document.getElementById("accAvatar"));
+    }
+
+    function selectDay(d) {
+      selectedDay = d;
+      renderAll();
+    }
+
+    function getSchedulesForDay(d) {
+      return (state.schedules || [])
+        .filter((x) => Number(x.dayOfWeek) === d)
+        .sort((a, b) => parseMins(a.startTime) - parseMins(b.startTime));
+    }
+
+    function findSubject(id) {
+      return (state.subjects || []).find((s) => s.id === id);
+    }
+
+    function renderScheduleCards(list) {
+      if (!list.length) {
+        return `<div class="empty-box">Không có tiết học nào trong ngày này.<br/>Nhấn <strong>+ Thêm tiết</strong> để xếp lịch nhé!</div>`;
+      }
+      return list.map((sch) => {
+        const sub = findSubject(sch.subjectId);
+        const info = getSessionInfo(sch);
+        const noteHtml = sch.note ? `<div class="sch-note" style="background:${info.noteBg};color:${info.noteFg};">${info.prefix}${escapeHtml(sch.note)}</div>` : "";
+        return `<div class="sch-card ${info.cls}" onclick="openScheduleModal('${sch.id}')">
+          <div class="sch-top">
+            <span class="sch-time">${escapeHtml(sch.startTime)} – ${escapeHtml(sch.endTime)}</span>
+            <span class="sch-badge" style="background:${info.badgeBg};">${info.badge}</span>
+          </div>
+          <div class="sch-title">${escapeHtml(sub ? sub.name : "Môn học")}</div>
+          <div class="sch-meta">📍 ${escapeHtml(sch.room || "Chưa ghi phòng")}${sub && sub.lecturer ? " • " + escapeHtml(sub.lecturer) : ""}</div>
+          ${noteHtml}
+        </div>`;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.add("hidden");
+    }
+
+    function seedTHCSSubjects() {
+      const existing = new Set((state.subjects || []).map((s) => s.name.toLowerCase().trim()));
+      let added = 0;
+      THCS_PRESETS.forEach((p) => {
+        if (!existing.has(p.name.toLowerCase())) {
+          state.subjects.push({
+            id: uuid(),
+            name: p.name,
+            code: p.code,
+            credits: p.credits,
+            lecturer: p.lecturer,
+            initials: p.code.slice(0, 2),
+            colorIndex: resolveSubjectColor(p.name),
+            iconCode: "none"
+          });
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState();
+        renderAll();
+        syncWithCloud(false);
+        showToast("Đã thêm " + added + " môn chuẩn THCS!");
+      } else {
+        showToast("Đã có đủ các môn chuẩn THCS!");
+      }
+    }
+
+    function openSubjectModal(editId) {
+      const s = editId ? findSubject(editId) : null;
+      openModal(`
+        <div class="modal-head">
+          <h3>${s ? "Sửa môn học" : "Thêm môn học mới"}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field"><label>Tên môn học *</label><input id="fSubName" value="${escapeHtml(s ? s.name : "")}" placeholder="VD: Toán, Ngữ văn..." /></div>
+        <div class="row-2">
+          <div class="field"><label>Mã viết tắt</label><input id="fSubCode" value="${escapeHtml(s ? s.code : "")}" placeholder="VD: TOAN" /></div>
+          <div class="field"><label>Số tiết / tuần</label><input id="fSubCredits" type="number" min="1" max="15" value="${s ? s.credits : 2}" /></div>
+        </div>
+        <div class="field"><label>Giáo viên giảng dạy</label><input id="fSubLec" value="${escapeHtml(s ? s.lecturer : "")}" placeholder="VD: Thầy Nguyễn Minh Tuấn" /></div>
+        <button class="btn btn-primary" onclick="saveSubject('${editId || ""}')">Lưu môn học</button>
+        ${s ? `<button class="btn btn-danger" style="margin-top:10px;" onclick="deleteSubject('${s.id}')">Xóa môn học này</button>` : ""}
+      `);
+    }
+
+    function saveSubject(editId) {
+      const name = document.getElementById("fSubName").value.trim();
+      if (!name) return showToast("Vui lòng nhập tên môn học!");
+      const code = document.getElementById("fSubCode").value.trim().toUpperCase() || getInitials(name);
+      const credits = parseInt(document.getElementById("fSubCredits").value, 10) || 2;
+      const lecturer = document.getElementById("fSubLec").value.trim();
+
+      if (editId) {
+        const idx = state.subjects.findIndex((x) => x.id === editId);
+        if (idx >= 0) {
+          state.subjects[idx] = { ...state.subjects[idx], name, code, credits, lecturer, initials: code.slice(0, 2), colorIndex: resolveSubjectColor(name) };
+        }
+      } else {
+        state.subjects.push({ id: uuid(), name, code, credits, lecturer, initials: code.slice(0, 2), colorIndex: resolveSubjectColor(name), iconCode: "none" });
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      syncWithCloud(false);
+      showToast("Đã lưu môn học!");
+    }
+
+    function deleteSubject(id) {
+      if (!confirm("Xóa môn học này và các tiết học liên quan?")) return;
+      state.subjects = state.subjects.filter((s) => s.id !== id);
+      const removedSch = state.schedules.filter((x) => x.subjectId === id).map((x) => x.id);
+      state.schedules = state.schedules.filter((x) => x.subjectId !== id);
+      state.deletedSubjectIds = [...(state.deletedSubjectIds || []), id];
+      state.deletedScheduleIds = [...(state.deletedScheduleIds || []), ...removedSch];
+      saveState();
+      closeModal();
+      renderAll();
+      syncWithCloud(false);
+      showToast("Đã xóa môn học!");
+    }
+
+    function openScheduleModal(editId) {
+      if (!state.subjects.length) {
+        showToast("Bạn hãy thêm ít nhất 1 môn học trước nhé!");
+        switchTab("subjects");
+        return;
+      }
+      const sch = editId ? state.schedules.find((x) => x.id === editId) : null;
+      const dayVal = sch ? sch.dayOfWeek : (currentTab === "timetable" ? selectedDay : getTodayDayOfWeek());
+      const subOptions = state.subjects.map((s) => `<option value="${s.id}" ${sch && sch.subjectId === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("");
+      const dayOptions = [1,2,3,4,5,6,7].map((d) => `<option value="${d}" ${Number(dayVal) === d ? "selected" : ""}>${DAY_NAMES[d]}</option>`).join("");
+      const st = sch ? sch.sessionType : "NORMAL";
+
+      openModal(`
+        <div class="modal-head">
+          <h3>${sch ? "Chỉnh sửa tiết học" : "Thêm tiết học mới"}</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field"><label>Môn học *</label><select id="fSchSub">${subOptions}</select></div>
+        <div class="row-2">
+          <div class="field"><label>Thứ trong tuần</label><select id="fSchDay">${dayOptions}</select></div>
+          <div class="field">
+            <label>Loại buổi học</label>
+            <select id="fSchType">
+              <option value="NORMAL" ${st === "NORMAL" ? "selected" : ""}>📘 Chính khóa</option>
+              <option value="MAKEUP" ${st === "MAKEUP" ? "selected" : ""}>🔥 Buổi học bù</option>
+              <option value="OFF" ${st === "OFF" ? "selected" : ""}>🎉 Buổi được nghỉ</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Giờ bắt đầu</label><input id="fSchStart" type="time" value="${sch ? sch.startTime : "07:00"}" /></div>
+          <div class="field"><label>Giờ kết thúc</label><input id="fSchEnd" type="time" value="${sch ? sch.endTime : "07:45"}" /></div>
+        </div>
+        <div class="field"><label>Phòng học / Lớp</label><input id="fSchRoom" value="${escapeHtml(sch ? sch.room : "")}" placeholder="VD: Lớp 8A1, Phòng Tin học" /></div>
+        <div class="field"><label>Ghi chú (bắt buộc nếu Học bù / Được nghỉ)</label><textarea id="fSchNote" rows="2" placeholder="VD: Bù tiết nghỉ lễ / Cô đi chấm thi...">${escapeHtml(sch ? sch.note : "")}</textarea></div>
+        <button class="btn btn-primary" onclick="saveSchedule('${editId || ""}')">Lưu tiết học</button>
+        ${sch ? `<button class="btn btn-danger" style="margin-top:10px;" onclick="deleteSchedule('${sch.id}')">Xóa tiết học này</button>` : ""}
+      `);
+    }
+
+    function saveSchedule(editId) {
+      const subjectId = document.getElementById("fSchSub").value;
+      const dayOfWeek = parseInt(document.getElementById("fSchDay").value, 10);
+      const sessionType = document.getElementById("fSchType").value;
+      const startTime = document.getElementById("fSchStart").value || "07:00";
+      const endTime = document.getElementById("fSchEnd").value || "07:45";
+      const room = document.getElementById("fSchRoom").value.trim();
+      const note = document.getElementById("fSchNote").value.trim();
+
+      if (parseMins(endTime) <= parseMins(startTime)) return showToast("Giờ kết thúc phải sau giờ bắt đầu!");
+      if ((sessionType === "MAKEUP" || sessionType === "OFF") && !note) {
+        return showToast("Vui lòng nhập ghi chú lý do Học bù / Được nghỉ!");
+      }
+
+      if (editId) {
+        const idx = state.schedules.findIndex((x) => x.id === editId);
+        if (idx >= 0) {
+          state.schedules[idx] = { ...state.schedules[idx], subjectId, dayOfWeek, sessionType, startTime, endTime, room, note };
+        }
+      } else {
+        state.schedules.push({ id: uuid(), subjectId, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes: 15 });
+      }
+      selectedDay = dayOfWeek;
+      saveState();
+      closeModal();
+      renderAll();
+      syncWithCloud(false);
+      showToast("Đã lưu tiết học!");
+    }
+
+    function deleteSchedule(id) {
+      if (!confirm("Xóa tiết học này?")) return;
+      state.schedules = state.schedules.filter((x) => x.id !== id);
+      state.deletedScheduleIds = [...(state.deletedScheduleIds || []), id];
+      saveState();
+      closeModal();
+      renderAll();
+      syncWithCloud(false);
+      showToast("Đã xóa tiết học!");
+    }
+
+    function openProfileModal() {
+      openModal(`
+        <div class="modal-head">
+          <h3>Chỉnh sửa hồ sơ</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field"><label>Họ và tên</label><input id="fProfName" value="${escapeHtml(state.fullName)}" /></div>
+        <div class="field"><label>Lớp học</label><input id="fProfClass" value="${escapeHtml(state.className)}" placeholder="VD: Lớp 8A1" /></div>
+        <button class="btn btn-primary" onclick="saveProfile()">Lưu thông tin</button>
+      `);
+    }
+
+    function saveProfile() {
+      const name = document.getElementById("fProfName").value.trim();
+      const cls = document.getElementById("fProfClass").value.trim() || "Học sinh THCS";
+      if (!name) return showToast("Họ tên không được để trống!");
+      state.fullName = name;
+      state.className = cls;
+      saveState();
+      closeModal();
+      renderAll();
+      syncWithCloud(false);
+      showToast("Đã cập nhật hồ sơ!");
+    }
+
+    function handleAvatarUpload(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 256;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          state.avatarBase64 = dataUrl.split(",")[1] || "";
+          saveState();
+          renderAll();
+          syncWithCloud(false);
+          showToast("Đã cập nhật ảnh đại diện!");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function logout() {
+      if (!confirm("Bạn muốn đăng xuất khỏi tài khoản này?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      checkHealth();
+    }
+
+    // Boot
+    if (state.loggedIn) {
+      enterApp();
+      syncWithCloud(false);
+    } else {
+      checkHealth();
+    }
+    window.addEventListener("online", () => {
+      if (state.loggedIn) syncWithCloud(false);
+      else checkHealth();
+    });
+  </script>
+</body>
+</html>
