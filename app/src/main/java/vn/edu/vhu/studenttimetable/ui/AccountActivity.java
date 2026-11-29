@@ -3,9 +3,7 @@ package vn.edu.vhu.studenttimetable.ui;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -32,7 +30,6 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 import vn.edu.vhu.studenttimetable.R;
-import vn.edu.vhu.studenttimetable.data.ApiConfig;
 import vn.edu.vhu.studenttimetable.data.DotNetApiSyncManager;
 import vn.edu.vhu.studenttimetable.data.TimetableRepository;
 import vn.edu.vhu.studenttimetable.viewmodel.AccountViewModel;
@@ -51,7 +48,6 @@ public class AccountActivity extends AppCompatActivity {
     private MaterialSwitch switchReminderTomorrow;
     private TextView tvDeviceDataSummary;
     private TextView tvCloudSyncStatus;
-    private TextView tvCurrentApiUrl;
 
     private final ActivityResultLauncher<String> exportBackupLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), this::handleExportUri);
@@ -87,10 +83,7 @@ public class AccountActivity extends AppCompatActivity {
         accountAvatarBox.setOnClickListener(v -> startActivity(new Intent(this, EditProfileActivity.class)));
 
         tvCloudSyncStatus = findViewById(R.id.tvCloudSyncStatus);
-        tvCurrentApiUrl = findViewById(R.id.tvCurrentApiUrl);
         MaterialButton btnSyncNow = findViewById(R.id.btnSyncNow);
-        MaterialButton btnConfigApiUrl = findViewById(R.id.btnConfigApiUrl);
-        tvCurrentApiUrl.setText("Máy chủ: " + ApiConfig.getBaseUrl(this));
 
         DotNetApiSyncManager.getInstance().getSyncStatus().observe(this, status -> {
             if (tvCloudSyncStatus != null && status != null) {
@@ -99,14 +92,12 @@ public class AccountActivity extends AppCompatActivity {
         });
 
         btnSyncNow.setOnClickListener(v -> {
-            tvCloudSyncStatus.setText("🔄 Đang đồng bộ với API .NET & PostgreSQL...");
+            tvCloudSyncStatus.setText("🔄 Đang đồng bộ dữ liệu đám mây...");
             DotNetApiSyncManager.getInstance().syncCurrentUserAsync(() -> {
                 if (viewModel != null) viewModel.refresh();
                 Toast.makeText(this, "Đã hoàn tất kiểm tra đồng bộ!", Toast.LENGTH_SHORT).show();
             });
         });
-
-        btnConfigApiUrl.setOnClickListener(v -> showApiUrlDialog());
 
         switchReminderClass = findViewById(R.id.switchReminderClass);
         LinearLayout rowDefaultReminder = findViewById(R.id.rowDefaultReminder);
@@ -266,33 +257,6 @@ public class AccountActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.reminder_default_title)
                 .setItems(labels, (dialog, which) -> viewModel.setDefaultReminderMinutes(values[which]))
-                .show();
-    }
-
-    private void showApiUrlDialog() {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setText(ApiConfig.getBaseUrl(this));
-        input.setHint("VD: http://10.0.2.2:5180 hoặc https://ten-api.onrender.com");
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(input, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        new AlertDialog.Builder(this)
-                .setTitle("Địa chỉ Máy chủ API .NET")
-                .setMessage("• Máy ảo Emulator: http://10.0.2.2:5180\n• Điện thoại thật cùng Wi-Fi: http://<IP_MÁY_TÍNH>:5180\n• Khi đưa lên Cloud: https://<ten-app>.onrender.com")
-                .setView(box)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Lưu & Đồng bộ", (d, w) -> {
-                    ApiConfig.setBaseUrl(this, input.getText().toString());
-                    tvCurrentApiUrl.setText("Máy chủ: " + ApiConfig.getBaseUrl(this));
-                    DotNetApiSyncManager.getInstance().syncCurrentUserAsync(() -> {
-                        if (viewModel != null) viewModel.refresh();
-                    });
-                })
                 .show();
     }
 

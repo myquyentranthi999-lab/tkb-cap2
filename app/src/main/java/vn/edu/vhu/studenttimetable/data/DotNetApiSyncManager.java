@@ -47,7 +47,7 @@ public class DotNetApiSyncManager {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final MutableLiveData<String> syncStatus = new MutableLiveData<>("⚪ Đang kiểm tra kết nối API .NET...");
+    private final MutableLiveData<String> syncStatus = new MutableLiveData<>("⚪ Đang kết nối máy chủ đám mây...");
     private final MutableLiveData<Boolean> cloudConnected = new MutableLiveData<>(false);
 
     private Context appContext;
@@ -128,14 +128,14 @@ public class DotNetApiSyncManager {
                 HttpResponse res = sendJsonRequest("GET", "/api/health", null);
                 if (res.code == 200) {
                     cloudConnected.postValue(true);
-                    syncStatus.postValue("🟢 Đã kết nối API .NET + PostgreSQL (" + timeNow() + ")");
+                    syncStatus.postValue("🟢 Đã kết nối đám mây (" + timeNow() + ")");
                 } else {
                     cloudConnected.postValue(false);
-                    syncStatus.postValue("🟠 API .NET phản hồi mã " + res.code + " — Đang dùng SQLite Offline");
+                    syncStatus.postValue("🟠 Đang dùng Ngoại tuyến (SQLite) — Tự đồng bộ khi sẵn sàng");
                 }
             } catch (Exception e) {
                 cloudConnected.postValue(false);
-                syncStatus.postValue("🟠 Đang chạy Offline trên SQLite (Chưa kết nối API .NET)");
+                syncStatus.postValue("🟠 Chế độ Ngoại tuyến (SQLite) — Tự đồng bộ khi có mạng");
             }
         });
     }
@@ -358,7 +358,7 @@ public class DotNetApiSyncManager {
                     db.replaceAllAccountDataFromServer(email, mergedSubjects, mergedSchedules, mergedNotifs);
 
                     cloudConnected.postValue(true);
-                    syncStatus.postValue("🟢 Đã đồng bộ PostgreSQL (.NET API) lúc " + timeNow());
+                    syncStatus.postValue("🟢 Đã đồng bộ đám mây lúc " + timeNow());
 
                     mainHandler.post(() -> {
                         repo.loadLocalData();
@@ -410,8 +410,8 @@ public class DotNetApiSyncManager {
         URL url = new URL(baseUrl + path);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod(method);
-        conn.setConnectTimeout(5000);
-        conn.setReadTimeout(8000);
+        conn.setConnectTimeout(25000);
+        conn.setReadTimeout(60000);
         conn.setRequestProperty("Accept", "application/json");
 
         if (jsonBody != null) {

@@ -3,7 +3,6 @@ package vn.edu.vhu.studenttimetable.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextWatcher;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
@@ -11,10 +10,8 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -26,8 +23,6 @@ import com.google.android.material.button.MaterialButton;
 
 import vn.edu.vhu.studenttimetable.MainActivity;
 import vn.edu.vhu.studenttimetable.R;
-import vn.edu.vhu.studenttimetable.data.ApiConfig;
-import vn.edu.vhu.studenttimetable.data.DotNetApiSyncManager;
 import vn.edu.vhu.studenttimetable.data.TimetableRepository;
 import vn.edu.vhu.studenttimetable.viewmodel.LoginViewModel;
 
@@ -121,10 +116,9 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel.getSyncStatus().observe(this, status -> {
             if (tvLoginServerConfig != null && status != null) {
-                tvLoginServerConfig.setText(status + "  [⚙️ Đổi URL]");
+                tvLoginServerConfig.setText(status);
             }
         });
-        tvLoginServerConfig.setOnClickListener(v -> showServerConfigDialog());
 
         tabModeLogin.setOnClickListener(v -> setMode(false));
         tabModeRegister.setOnClickListener(v -> setMode(true));
@@ -206,30 +200,6 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         setMode(false);
-    }
-
-    private void showServerConfigDialog() {
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setText(ApiConfig.getBaseUrl(this));
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(input, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        new AlertDialog.Builder(this)
-                .setTitle("Địa chỉ Máy chủ API .NET")
-                .setMessage("• Máy ảo Emulator: http://10.0.2.2:5180\n• Điện thoại thật cùng Wi-Fi: http://<IP_MÁY_TÍNH>:5180\n• Máy chủ Cloud: https://<ten-api>.onrender.com")
-                .setView(box)
-                .setNegativeButton("Đóng", null)
-                .setPositiveButton("Lưu & Kiểm tra", (d, w) -> {
-                    ApiConfig.setBaseUrl(this, input.getText().toString());
-                    DotNetApiSyncManager.getInstance().checkServerHealthAsync();
-                    Toast.makeText(this, "Đã lưu địa chỉ API: " + ApiConfig.getBaseUrl(this), Toast.LENGTH_SHORT).show();
-                })
-                .show();
     }
 
     private void setMode(boolean registerMode) {
