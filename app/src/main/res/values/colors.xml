@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand & Primary Colors -->
+    <color name="primary_blue">#1F6FEB</color>
+    <color name="ic_launcher_bg">#1F6FEB</color>
+    <color name="primary_blue_dark">#1257C8</color>
+
+    <!-- Backgrounds & Surfaces -->
+    <color name="bg_screen">#F3F6FB</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="input_readonly_bg">#E9EEF6</color>
+    <color name="input_border">#DCE3EE</color>
+    <color name="divider_color">#E8EEF5</color>
+    <color name="btn_cancel_bg">#E8ECF4</color>
+    <color name="badge_gray_bg">#EDF1F7</color>
+    <color name="empty_circle_outer">#E9F0FC</color>
+
+    <!-- Typography Colors -->
+    <color name="text_primary">#1A2236</color>
+    <color name="text_secondary">#6B778C</color>
+    <color name="text_hint">#8C97AB</color>
+    <color name="text_white_sub">#D9E7FF</color>
+
+    <!-- Danger / Alert Colors -->
+    <color name="danger_red">#E5484D</color>
+    <color name="danger_red_light">#FDECEC</color>
+
+    <!-- Warning Colors -->
+    <color name="warning_orange">#E08A00</color>
+    <color name="warning_orange_light">#FFF7E6</color>
+    <color name="warning_orange_border">#FFE0A3</color>
+
+    <!-- ================= FIXED SESSION COLORS (MÀU CỐ ĐỊNH THEO BUỔI) ================= -->
+    <!-- 1. Buổi sáng (05:00 - 11:59): Xanh Dương Sáng -->
+    <color name="session_morning_bg">#E8F2FF</color>
+    <color name="session_morning_accent">#1D6FE8</color>
+    <color name="session_morning_border">#BBD7FF</color>
+
+    <!-- 2. Buổi chiều (12:00 - 17:29): Xanh Ngọc Lá Tươi -->
+    <color name="session_afternoon_bg">#E3F8F0</color>
+    <color name="session_afternoon_accent">#0D9468</color>
+    <color name="session_afternoon_border">#AEE8D1</color>
+
+    <!-- 3. Buổi tối (17:30+): Tím Chàm Dịu -->
+    <color name="session_evening_bg">#F0EBFF</color>
+    <color name="session_evening_accent">#6C3CE9</color>
+    <color name="session_evening_border">#D1C2FF</color>
+
+    <!-- 4. ĐẶC BIỆT - BUỔI HỌC BÙ: Cam Hổ Phách Nổi Bật -->
+    <color name="session_makeup_bg">#FFF1D6</color>
+    <color name="session_makeup_accent">#E8590C</color>
+    <color name="session_makeup_border">#FFA94D</color>
+    <color name="session_makeup_note_bg">#FFE3B3</color>
+
+    <!-- 5. ĐẶC BIỆT - BUỔI ĐƯỢC NGHỈ: Đỏ Hồng San Hô Nổi Bật -->
+    <color name="session_off_bg">#FFE4EA</color>
+    <color name="session_off_accent">#E11D48</color>
+    <color name="session_off_border">#FDA4AF</color>
+    <color name="session_off_note_bg">#FECDD6</color>
+
+    <!-- ================= 12 FIXED SUBJECT COLORS (MÀU CỐ ĐỊNH THEO MÔN HỌC) ================= -->
+    <color name="pastel_blue">#E6F0FF</color>
+    <color name="pastel_green">#E5F6EC</color>
+    <color name="pastel_orange">#FFF1DF</color>
+    <color name="pastel_purple">#F0E8FF</color>
+    <color name="pastel_pink">#FFE8EF</color>
+    <color name="pastel_teal">#DFF5F7</color>
+    <color name="pastel_indigo">#E5E8FF</color>
+    <color name="pastel_amber">#FEF3C7</color>
+    <color name="pastel_lime">#ECFCCB</color>
+    <color name="pastel_cyan">#E0F7FA</color>
+    <color name="pastel_fuchsia">#FAE8FF</color>
+    <color name="pastel_rose">#FFE4E6</color>
+
+    <color name="accent_blue">#1F6FEB</color>
+    <color name="accent_green">#149E53</color>
+    <color name="accent_orange">#E67700</color>
+    <color name="accent_purple">#7048E8</color>
+    <color name="accent_pink">#D6336C</color>
+    <color name="accent_teal">#0CA678</color>
+    <color name="accent_indigo">#4338CA</color>
+    <color name="accent_amber">#D97706</color>
+    <color name="accent_lime">#5C940D</color>
+    <color name="accent_cyan">#0B7285</color>
+    <color name="accent_fuchsia">#AE3EC9</color>
+    <color name="accent_rose">#E11D48</color>
+</resources>

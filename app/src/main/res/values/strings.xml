@@ -1,0 +1,138 @@
+<resources>
+    <string name="app_name">TKB Cấp 2</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_timetable">Thời khóa biểu</string>
+    <string name="nav_subjects">Môn học</string>
+
+    <!-- Auth & Common -->
+    <string name="label_full_name">Họ và tên học sinh</string>
+    <string name="hint_full_name">VD: Nguyễn Minh Anh</string>
+    <string name="label_class_name">Khối / Lớp đang học</string>
+    <string name="hint_class_name">VD: Lớp 8A1</string>
+    <string name="app_version">Phiên bản THCS 2.0 • Chương trình GDPT 2018</string>
+    <string name="error_invalid_email">Email chưa đúng định dạng</string>
+    <string name="error_empty_password">Vui lòng nhập mật khẩu</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Chào bạn!</string>
+    <string name="home_date">Hôm nay</string>
+    <string name="stat_subjects">Môn học</string>
+    <string name="stat_today_classes">Tiết hôm nay</string>
+    <string name="stat_week_classes">Tiết / tuần</string>
+    <string name="today_schedule_title">Lịch học hôm nay</string>
+    <string name="view_all">Xem cả tuần</string>
+    <string name="status_done">Đã học</string>
+    <string name="status_ongoing">Đang học</string>
+    <string name="status_starting_soon">Sắp tới</string>
+    <string name="home_empty_title">Hôm nay em không có tiết học!</string>
+    <string name="home_empty_subtitle">Hãy nghỉ ngơi, ôn bài nhẹ nhàng hoặc bấm sang Thời khóa biểu để chuẩn bị cho ngày mai nhé.</string>
+    <string name="btn_view_timetable">Mở thời khóa biểu</string>
+
+    <!-- Notifications -->
+    <string name="notifications_title">Thông báo nhắc lịch</string>
+    <string name="notifications_recent">Gần đây</string>
+    <string name="notifications_mark_read">Đọc tất cả</string>
+    <string name="notifications_clear_all">Xóa hết</string>
+    <string name="notifications_empty">Chưa có thông báo nào</string>
+    <string name="notifications_swipe_hint">Mẹo: Vuốt thẻ sang trái để xóa nhanh thông báo</string>
+
+    <!-- Account & Edit Profile -->
+    <string name="account_title">Hồ sơ &amp; Cài đặt</string>
+    <string name="school_account_badge">Học sinh THCS</string>
+    <string name="section_reminders">Cài đặt nhắc giờ học</string>
+    <string name="reminder_class_title">Nhắc trước giờ vào tiết</string>
+    <string name="reminder_class_desc">Báo trước để kịp chuẩn bị sách vở</string>
+    <string name="reminder_default_title">Thời gian nhắc mặc định</string>
+    <string name="reminder_default_desc">Tự động chọn sẵn khi thêm tiết học mới</string>
+    <string name="reminder_tomorrow_title">Nhắc soạn tập buổi tối</string>
+    <string name="reminder_tomorrow_desc">Nhắc lúc 20:00 tối hôm trước để soạn sách vở</string>
+    <string name="section_device_data">Tiện ích &amp; Dữ liệu</string>
+    <string name="share_timetable_title">Chia sẻ thời khóa biểu</string>
+    <string name="share_timetable_desc">Gửi cho bố mẹ hoặc bạn cùng lớp qua Zalo, Tin nhắn...</string>
+    <string name="load_thcs_subjects_title">Nạp bộ môn chuẩn Cấp 2 (GDPT 2018)</string>
+    <string name="load_thcs_subjects_desc">Thêm nhanh các môn Toán, Văn, Anh, KHTN, Sử-Địa...</string>
+    <string name="clear_all_data_title">Xóa toàn bộ thời khóa biểu</string>
+    <string name="clear_all_data_desc">Xóa hết môn học, lịch học để tạo lại học kỳ mới</string>
+    <string name="btn_logout">Đăng xuất tài khoản</string>
+
+    <string name="edit_profile_title">Chỉnh sửa hồ sơ</string>
+    <string name="edit_profile_info">Thông tin tên và lớp giúp hiển thị đẹp hơn trên Trang chủ và khi chia sẻ thời khóa biểu.</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_logout_title">Đăng xuất tài khoản?</string>
+    <string name="dialog_logout_msg">Bạn sẽ quay lại màn hình Đăng nhập. Toàn bộ môn học và thời khóa biểu của tài khoản hiện tại vẫn được lưu an toàn.</string>
+    <string name="dialog_clear_data_title">Làm mới thời khóa biểu?</string>
+    <string name="dialog_clear_data_msg">Toàn bộ môn học, tiết học và thông báo hiện tại sẽ bị xóa để tạo mới. Hành động này không thể hoàn tác.</string>
+
+    <!-- Timetable -->
+    <string name="timetable_title">Thời khóa biểu</string>
+    <string name="tab_day">Theo ngày</string>
+    <string name="tab_week">Cả tuần</string>
+    <string name="empty_schedule_title">Ngày này chưa có tiết học</string>
+    <string name="empty_schedule_subtitle">Nhấn nút + màu xanh ở góc dưới để thêm tiết học hoặc lịch học thêm vào ngày này nhé!</string>
+
+    <!-- Add / Edit Schedule -->
+    <string name="add_schedule_title">Thêm tiết học</string>
+    <string name="edit_schedule_title">Sửa tiết học</string>
+    <string name="label_quick_pick_subject">Chọn nhanh môn học Cấp 2</string>
+    <string name="label_subject">Tên môn học</string>
+    <string name="label_subject_code">Ký hiệu viết tắt</string>
+    <string name="label_lecturer">Giáo viên bộ môn (Tùy chọn)</string>
+    <string name="label_day_of_week">Thứ trong tuần</string>
+    <string name="hint_select_day">Chọn thứ (Thứ Hai – Chủ nhật)</string>
+    <string name="label_quick_pick_period">Chọn nhanh tiết học chuẩn (45 phút)</string>
+    <string name="label_start_time">Giờ bắt đầu</string>
+    <string name="label_end_time">Giờ kết thúc</string>
+    <string name="hint_time">--:--</string>
+    <string name="error_end_time_before_start">Phải sau giờ bắt đầu</string>
+    <string name="label_room">Phòng học / Địa điểm (Tùy chọn)</string>
+    <string name="hint_room">VD: Lớp 8A1, Phòng Tin học, Sân thể dục...</string>
+    <string name="label_reminder">Nhắc trước giờ học</string>
+    <string name="label_note">Dặn dò / Dụng cụ cần mang</string>
+    <string name="hint_note">VD: Mang compa, tập bản đồ, đồng phục thể dục...</string>
+    <string name="btn_add_subject_action">+ Thêm môn học mới</string>
+    <string name="dialog_conflict_title">Trùng giờ học!</string>
+    <string name="btn_edit_again">Chọn lại giờ</string>
+    <string name="btn_keep_saving">Vẫn lưu</string>
+    <string name="btn_cancel">Hủy</string>
+    <string name="btn_save">Lưu tiết học</string>
+    <string name="btn_save_profile">Lưu thông tin</string>
+    <string name="btn_save_subject">Lưu môn học</string>
+
+    <!-- Schedule Detail -->
+    <string name="schedule_detail_title">Chi tiết tiết học</string>
+    <string name="detail_day">Thứ học</string>
+    <string name="detail_time">Khung giờ</string>
+    <string name="detail_room">Phòng / Địa điểm</string>
+    <string name="detail_lecturer">Thầy / Cô bộ môn</string>
+    <string name="detail_reminder">Báo nhắc nhở</string>
+    <string name="detail_note">Dặn dò &amp; Chuẩn bị bài</string>
+    <string name="btn_edit">Chỉnh sửa</string>
+    <string name="btn_delete">Xóa tiết</string>
+
+    <!-- Subject Management -->
+    <string name="subject_management_title">Môn học Cấp 2</string>
+    <string name="hint_search_subject">Tìm nhanh môn học (VD: Toán, KHTN, Anh...)</string>
+    <string name="empty_subject_title">Chưa có môn học nào</string>
+    <string name="empty_subject_subtitle">Nhấn nút bên dưới để nạp sẵn trọn bộ 13 môn học chuẩn Cấp 2 (GDPT 2018) chỉ với 1 chạm!</string>
+    <string name="btn_seed_thcs_subjects">✨ Nạp nhanh 13 môn chuẩn THCS</string>
+    <string name="empty_search_title">Không tìm thấy môn học</string>
+
+    <!-- Add / Edit Subject -->
+    <string name="add_subject_title">Thêm môn học</string>
+    <string name="edit_subject_title">Sửa môn học</string>
+    <string name="label_subject_name">Tên môn học</string>
+    <string name="hint_subject_name">VD: Khoa học tự nhiên, Toán, Ngữ văn...</string>
+    <string name="hint_subject_code">VD: KHTN, TOAN, VAN</string>
+    <string name="error_code_exists">Ký hiệu môn này đã có trong danh sách</string>
+    <string name="label_credits">Số tiết / tuần</string>
+    <string name="hint_credits">VD: 4</string>
+    <string name="error_credits_range">Số tiết/tuần từ 1 đến 12</string>
+    <string name="label_lecturer_name">Thầy / Cô bộ môn (Tùy chọn)</string>
+    <string name="hint_lecturer_name">VD: Cô Thu Hà, Thầy Minh Tuấn (có thể để trống)</string>
+    <string name="subject_form_info">Mẹo: Chạm vào các môn gợi ý phía trên để tự động điền tên môn, ký hiệu, số tiết/tuần, màu cố định và icon!</string>
+
+    <!-- Common Dialogs -->
+    <string name="dialog_delete_title">Xác nhận xóa</string>
+    <string name="btn_confirm">Xác nhận</string>
+</resources>
