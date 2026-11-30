@@ -183,6 +183,7 @@
     .sch-card.evening { background: var(--evening-bg); border-color: var(--evening-fg); }
     .sch-card.makeup { background: var(--makeup-bg); border: 2px solid var(--makeup-bd); border-left: 5px solid var(--makeup-fg); }
     .sch-card.off { background: var(--off-bg); border: 2px solid var(--off-bd); border-left: 5px solid var(--off-fg); }
+    .sch-card.extra { background: #FEF9C3; border: 1.5px solid #FACC15; border-left: 5px solid #CA8A04; }
     .sch-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
     .sch-time { font-weight: 800; font-size: 14px; }
     .sch-badge { color: #fff; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
@@ -393,6 +394,7 @@
         <span class="pill" style="background:#F0EBFF;color:#6C3CE9;">🌙 Tối</span>
         <span class="pill" style="background:#FFF1D6;color:#E8590C;border:1px solid #E8590C;">🔥 Học bù</span>
         <span class="pill" style="background:#FFE4EA;color:#E11D48;border:1px solid #E11D48;">🎉 Được nghỉ</span>
+        <span class="pill" style="background:#FEF9C3;color:#A16207;border:1px solid #CA8A04;">⭐ Học thêm ngoài</span>
       </div>
 
       <div class="section-head">
@@ -546,12 +548,21 @@
       return h % SUBJECT_COLORS.length;
     }
 
-    function getSessionInfo(sch) {
+    function isCustomExtraSubject(subName) {
+      if (!subName) return false;
+      const clean = subName.toLowerCase().trim();
+      return !THCS_PRESETS.some((p) => p.name.toLowerCase() === clean);
+    }
+
+    function getSessionInfo(sch, sub) {
       if (sch.sessionType === "MAKEUP") {
         return { cls: "makeup", badge: "🔥 BUỔI HỌC BÙ", badgeBg: "#E8590C", noteBg: "#FFE3B3", noteFg: "#E8590C", prefix: "📝 Buổi học bù: " };
       }
       if (sch.sessionType === "OFF") {
         return { cls: "off", badge: "🎉 ĐƯỢC NGHỈ", badgeBg: "#E11D48", noteBg: "#FECDD6", noteFg: "#E11D48", prefix: "📝 Buổi được nghỉ: " };
+      }
+      if (sub && isCustomExtraSubject(sub.name)) {
+        return { cls: "extra", badge: "⭐ Học thêm ngoài", badgeBg: "#CA8A04", noteBg: "#FEF08A", noteFg: "#854D0E", prefix: "📝 Học thêm: " };
       }
       const mins = parseMins(sch.startTime);
       if (mins < 12 * 60) return { cls: "morning", badge: "☀️ Buổi sáng", badgeBg: "#1D6FE8", noteBg: "#DCEBFF", noteFg: "#1453B8", prefix: "📝 " };
@@ -824,7 +835,7 @@
       }
       return list.map((sch) => {
         const sub = findSubject(sch.subjectId);
-        const info = getSessionInfo(sch);
+        const info = getSessionInfo(sch, sub);
         const noteHtml = sch.note ? `<div class="sch-note" style="background:${info.noteBg};color:${info.noteFg};">${info.prefix}${escapeHtml(sch.note)}</div>` : "";
         const iconPrefix = sub && sub.iconCode && sub.iconCode !== "none" ? escapeHtml(sub.iconCode) + " " : "";
         return `<div class="sch-card ${info.cls}" onclick="openScheduleModal('${sch.id}')">
@@ -975,7 +986,7 @@
         .map((s) => {
           const safeName = escapeHtml(s.name).replace(/'/g, "&#39;");
           const safeLec = escapeHtml(s.lecturer || "").replace(/'/g, "&#39;");
-          return `<button type="button" class="q-chip" style="background:#E8F2FF;border-color:#1D6FE8;color:#1453B8;" onclick="pickQuickSubject('${safeName}','${safeLec}')">⭐ ${escapeHtml(s.name)}</button>`;
+          return `<button type="button" class="q-chip" style="background:#FEF9C3;border-color:#CA8A04;color:#A16207;" onclick="pickQuickSubject('${safeName}','${safeLec}')">⭐ ${escapeHtml(s.name)}</button>`;
         }).join("");
 
       const quickChips = customChips + THCS_PRESETS.map((p) => {
@@ -1130,6 +1141,8 @@
         sesLabel = "🔥 BUỔI HỌC BÙ (Cam nổi bật)"; sesBg = "#FFF1D6"; sesBd = "#FFA94D"; sesFg = "#E8590C";
       } else if (formSessionType === "OFF") {
         sesLabel = "🎉 ĐƯỢC NGHỈ (Đỏ hồng nổi bật)"; sesBg = "#FFE4EA"; sesBd = "#FDA4AF"; sesFg = "#E11D48";
+      } else if (subName !== "Môn học" && isCustomExtraSubject(subName)) {
+        sesLabel = "⭐ Học thêm bên ngoài (Vàng hổ phách)"; sesBg = "#FEF9C3"; sesBd = "#FACC15"; sesFg = "#A16207";
       } else {
         const m = parseMins(start);
         if (m < 12 * 60) { sesLabel = "☀️ Buổi sáng (Xanh da trời)"; sesBg = "#E8F2FF"; sesBd = "#BBD8FF"; sesFg = "#1453B8"; }
