@@ -408,7 +408,19 @@
 
     <!-- TAB: TIMETABLE -->
     <div id="viewTimetable" class="content hidden">
+      <div class="seg-tabs" style="margin-bottom:12px;">
+        <button id="btnViewDay" class="seg-tab active" onclick="setTimetableViewMode('day')">📅 Theo ngày</button>
+        <button id="btnViewWeek" class="seg-tab" onclick="setTimetableViewMode('week')">🗓️ Cả tuần</button>
+      </div>
       <div class="day-strip" id="dayStrip"></div>
+      <div class="legend">
+        <span class="pill" style="background:#E8F2FF;color:#1D6FE8;">☀️ Sáng</span>
+        <span class="pill" style="background:#E3F8F0;color:#0D9468;">🌤️ Chiều</span>
+        <span class="pill" style="background:#F0EBFF;color:#6C3CE9;">🌙 Tối</span>
+        <span class="pill" style="background:#FFF1D6;color:#E8590C;border:1px solid #E8590C;">🔥 Học bù</span>
+        <span class="pill" style="background:#FFE4EA;color:#E11D48;border:1px solid #E11D48;">🎉 Được nghỉ</span>
+        <span class="pill" style="background:#FEF9C3;color:#A16207;border:1px solid #CA8A04;">⭐ Ngoài giờ</span>
+      </div>
       <div class="section-head">
         <h3 id="selectedDayTitle">Thứ 2</h3>
         <button class="mini-btn" onclick="openScheduleModal()">+ Thêm tiết học</button>
@@ -497,6 +509,7 @@
     let isRegisterMode = false;
     let currentTab = "home";
     let selectedDay = getTodayDayOfWeek();
+    let timetableViewMode = "day";
     let state = loadState();
 
     if ("serviceWorker" in navigator) {
@@ -775,15 +788,45 @@
       document.getElementById("homeTodayHeading").textContent = "Lịch học " + DAY_NAMES[today];
       document.getElementById("homeScheduleList").innerHTML = renderScheduleCards(todaySch);
 
-      // Day strip
-      let stripHtml = "";
-      for (let d = 1; d <= 7; d++) {
-        const has = getSchedulesForDay(d).length > 0;
-        stripHtml += `<button class="day-chip ${d === selectedDay ? "active" : ""}" onclick="selectDay(${d})">${DAY_SHORT[d]}${has ? '<div class="day-dot"></div>' : ''}</button>`;
+      // Day / Week view
+      document.getElementById("btnViewDay").classList.toggle("active", timetableViewMode === "day");
+      document.getElementById("btnViewWeek").classList.toggle("active", timetableViewMode === "week");
+      const dayStripEl = document.getElementById("dayStrip");
+      if (timetableViewMode === "day") {
+        dayStripEl.classList.remove("hidden");
+        let stripHtml = "";
+        for (let d = 1; d <= 7; d++) {
+          const has = getSchedulesForDay(d).length > 0;
+          stripHtml += `<button class="day-chip ${d === selectedDay ? "active" : ""}" onclick="selectDay(${d})">${DAY_SHORT[d]}${has ? '<div class="day-dot"></div>' : ''}</button>`;
+        }
+        dayStripEl.innerHTML = stripHtml;
+        document.getElementById("selectedDayTitle").textContent = DAY_NAMES[selectedDay];
+        document.getElementById("dayScheduleList").innerHTML = renderScheduleCards(getSchedulesForDay(selectedDay));
+      } else {
+        dayStripEl.classList.add("hidden");
+        const totalWeek = (state.schedules || []).length;
+        document.getElementById("selectedDayTitle").textContent = "Cả tuần (" + totalWeek + " tiết)";
+        if (totalWeek === 0) {
+          document.getElementById("dayScheduleList").innerHTML = `<div class="empty-box">Tuần này chưa có tiết học nào.<br/>Nhấn <strong>+ Thêm tiết học</strong> để bắt đầu xếp lịch!</div>`;
+        } else {
+          let weekHtml = "";
+          for (let d = 1; d <= 7; d++) {
+            const items = getSchedulesForDay(d);
+            if (!items.length) continue;
+            const isToday = d === today;
+            weekHtml += `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;">
+                <span style="font-size:14px;font-weight:800;color:${isToday ? "var(--primary)" : "var(--text)"};">
+                  ${isToday ? "📍 " : ""}${DAY_NAMES[d]}${isToday ? " (Hôm nay)" : ""}
+                </span>
+                <span style="font-size:12px;font-weight:700;color:var(--muted);">${items.length} tiết</span>
+              </div>
+              ${renderScheduleCards(items)}
+            `;
+          }
+          document.getElementById("dayScheduleList").innerHTML = weekHtml;
+        }
       }
-      document.getElementById("dayStrip").innerHTML = stripHtml;
-      document.getElementById("selectedDayTitle").textContent = DAY_NAMES[selectedDay];
-      document.getElementById("dayScheduleList").innerHTML = renderScheduleCards(getSchedulesForDay(selectedDay));
 
       // Subjects
       const subs = state.subjects || [];
