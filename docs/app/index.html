@@ -271,7 +271,7 @@
       white-space: nowrap; cursor: pointer; flex-shrink: 0;
     }
     .q-chip:active { background: #E8F2FF; border-color: var(--primary); color: var(--primary-dark); }
-    .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .status-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
     .status-card {
       border: 1.5px solid #DCE5F2; background: #fff; border-radius: 14px;
       padding: 10px 6px; text-align: center; cursor: pointer;
@@ -279,6 +279,8 @@
     .status-card .st-t { font-size: 13px; font-weight: 800; color: var(--text); }
     .status-card .st-s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
     .status-card.active-normal { border: 2px solid var(--primary); background: #F0F6FF; }
+    .status-card.active-extra { border: 2px solid #CA8A04; background: #FEF9C3; }
+    .status-card.active-extra .st-t { color: #A16207; }
     .status-card.active-makeup { border: 2px solid var(--makeup-fg); background: var(--makeup-bg); }
     .status-card.active-makeup .st-t { color: var(--makeup-fg); }
     .status-card.active-off { border: 2px solid var(--off-fg); background: var(--off-bg); }
@@ -394,7 +396,7 @@
         <span class="pill" style="background:#F0EBFF;color:#6C3CE9;">🌙 Tối</span>
         <span class="pill" style="background:#FFF1D6;color:#E8590C;border:1px solid #E8590C;">🔥 Học bù</span>
         <span class="pill" style="background:#FFE4EA;color:#E11D48;border:1px solid #E11D48;">🎉 Được nghỉ</span>
-        <span class="pill" style="background:#FEF9C3;color:#A16207;border:1px solid #CA8A04;">⭐ Học thêm ngoài</span>
+        <span class="pill" style="background:#FEF9C3;color:#A16207;border:1px solid #CA8A04;">⭐ Môn học ngoài giờ</span>
       </div>
 
       <div class="section-head">
@@ -561,8 +563,8 @@
       if (sch.sessionType === "OFF") {
         return { cls: "off", badge: "🎉 ĐƯỢC NGHỈ", badgeBg: "#E11D48", noteBg: "#FECDD6", noteFg: "#E11D48", prefix: "📝 Buổi được nghỉ: " };
       }
-      if (sub && isCustomExtraSubject(sub.name)) {
-        return { cls: "extra", badge: "⭐ Học thêm ngoài", badgeBg: "#CA8A04", noteBg: "#FEF08A", noteFg: "#854D0E", prefix: "📝 Học thêm: " };
+      if (sch.sessionType === "EXTRA" || (sub && isCustomExtraSubject(sub.name))) {
+        return { cls: "extra", badge: "⭐ Môn học ngoài giờ", badgeBg: "#CA8A04", noteBg: "#FEF08A", noteFg: "#854D0E", prefix: "📝 Ngoài giờ: " };
       }
       const mins = parseMins(sch.startTime);
       if (mins < 12 * 60) return { cls: "morning", badge: "☀️ Buổi sáng", badgeBg: "#1D6FE8", noteBg: "#DCEBFF", noteFg: "#1453B8", prefix: "📝 " };
@@ -909,16 +911,15 @@
 
     function openSubjectModal(editId) {
       const s = editId ? findSubject(editId) : null;
-      const extra = parseSubjectExtra(s);
       openModal(`
         <div class="modal-head">
           <h3>${s ? "Sửa môn học" : "Thêm môn học mới"}</h3>
           <button class="close-btn" onclick="closeModal()">✕</button>
         </div>
-        <div class="field"><label>Tên môn học *</label><input id="fSubName" value="${escapeHtml(s ? s.name : "")}" placeholder="VD: Tiếng Anh ngoài, Toán nâng cao, Piano..." /></div>
-        <div class="field"><label>Thời gian học</label><input id="fSubTime" value="${escapeHtml(extra.time)}" placeholder="VD: Tối T2 & T4 (18:30 - 20:00)" /></div>
-        <div class="field"><label>Giáo viên / Trung tâm (Tùy chọn)</label><input id="fSubLec" value="${escapeHtml(s ? s.lecturer : "")}" placeholder="VD: Cô Lan - Trung tâm Anh ngữ" /></div>
-        <div class="field"><label>Ghi chú (môn học thêm / ngoài chương trình cấp 2)</label><textarea id="fSubNote" rows="2" placeholder="VD: Môn học thêm riêng ở ngoài, không có trong danh sách cấp 2...">${escapeHtml(extra.note)}</textarea></div>
+        <div class="field">
+          <label>Tên môn học *</label>
+          <input id="fSubName" value="${escapeHtml(s ? s.name : "")}" placeholder="VD: Tiếng Anh IELTS, Toán nâng cao, Piano..." />
+        </div>
         <button class="btn btn-primary" onclick="saveSubject('${editId || ""}')">Lưu môn học</button>
         ${s ? `<button class="btn btn-danger" style="margin-top:10px;" onclick="deleteSubject('${s.id}')">Xóa môn học này</button>` : ""}
       `);
@@ -927,25 +928,21 @@
     function saveSubject(editId) {
       const name = document.getElementById("fSubName").value.trim();
       if (!name) return showToast("Vui lòng nhập tên môn học!");
-      const studyTime = document.getElementById("fSubTime").value.trim();
-      const note = document.getElementById("fSubNote").value.trim();
-      const lecturer = document.getElementById("fSubLec").value.trim();
       const initials = getInitials(name);
-      const packedCode = (studyTime || note) ? (studyTime + "||" + note) : initials;
 
       if (editId) {
         const idx = state.subjects.findIndex((x) => x.id === editId);
         if (idx >= 0) {
-          state.subjects[idx] = { ...state.subjects[idx], name, code: packedCode, lecturer, initials, colorIndex: resolveSubjectColor(name) };
+          state.subjects[idx] = { ...state.subjects[idx], name, code: initials, initials, colorIndex: resolveSubjectColor(name) };
         }
       } else {
-        state.subjects.push({ id: uuid(), name, code: packedCode, credits: 2, lecturer, initials, colorIndex: resolveSubjectColor(name), iconCode: "none" });
+        state.subjects.push({ id: uuid(), name, code: initials, credits: 2, lecturer: "", initials, colorIndex: resolveSubjectColor(name), iconCode: "none" });
       }
       saveState();
       closeModal();
       renderAll();
       syncWithCloud(false);
-      showToast("Đã lưu môn học! Đã tự thêm vào mục Chọn nhanh khi tạo tiết.");
+      showToast("Đã lưu môn học! Đã tự thêm vào Chọn nhanh khi tạo tiết.");
     }
 
     function deleteSubject(id) {
@@ -1022,6 +1019,10 @@
             <div class="st-t">📅 Học thường</div>
             <div class="st-s">Màu theo buổi</div>
           </div>
+          <div id="stCardExtra" class="status-card" onclick="setFormSessionType('EXTRA')">
+            <div class="st-t">⭐ Môn học ngoài giờ</div>
+            <div class="st-s">Vàng nổi bật</div>
+          </div>
           <div id="stCardMakeup" class="status-card" onclick="setFormSessionType('MAKEUP')">
             <div class="st-t">🔥 Học bù</div>
             <div class="st-s">Cam nổi bật</div>
@@ -1050,7 +1051,10 @@
           <button type="button" class="q-chip" onclick="pickQuickPeriod('14:20','15:05')">🌤️ Chiều T2 (14:20)</button>
           <button type="button" class="q-chip" onclick="pickQuickPeriod('15:20','16:05')">🌤️ Chiều T3 (15:20)</button>
           <button type="button" class="q-chip" onclick="pickQuickPeriod('16:10','16:55')">🌤️ Chiều T4 (16:10)</button>
-          <button type="button" class="q-chip" onclick="pickQuickPeriod('18:30','19:30')">🌙 Tối (18:30)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('17:30','19:00')">🌙 Tối Ca 1 (17:30)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('18:00','19:30')">🌙 Tối Ca 2 (18:00)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('19:00','20:30')">🌙 Tối Ca 3 (19:00)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('19:30','21:00')">🌙 Tối Ca 4 (19:30)</button>
         </div>
 
         <div class="row-2">
@@ -1094,6 +1098,11 @@
       document.getElementById("fSchSubName").value = name;
       const lecEl = document.getElementById("fSchLec");
       if (!lecEl.value.trim()) lecEl.value = lec;
+      if (isCustomExtraSubject(name)) {
+        formSessionType = "EXTRA";
+      } else if (formSessionType === "EXTRA") {
+        formSessionType = "NORMAL";
+      }
       updateSchedulePreview();
     }
 
@@ -1127,11 +1136,13 @@
 
     function updateSchedulePreview() {
       const cN = document.getElementById("stCardNormal");
+      const cE = document.getElementById("stCardExtra");
       const cM = document.getElementById("stCardMakeup");
       const cO = document.getElementById("stCardOff");
       const box = document.getElementById("schColorPreview");
       if (!box) return;
       cN.className = "status-card" + (formSessionType === "NORMAL" ? " active-normal" : "");
+      if (cE) cE.className = "status-card" + (formSessionType === "EXTRA" ? " active-extra" : "");
       cM.className = "status-card" + (formSessionType === "MAKEUP" ? " active-makeup" : "");
       cO.className = "status-card" + (formSessionType === "OFF" ? " active-off" : "");
 
@@ -1146,8 +1157,8 @@
         sesLabel = "🔥 BUỔI HỌC BÙ (Cam nổi bật)"; sesBg = "#FFF1D6"; sesBd = "#FFA94D"; sesFg = "#E8590C";
       } else if (formSessionType === "OFF") {
         sesLabel = "🎉 ĐƯỢC NGHỈ (Đỏ hồng nổi bật)"; sesBg = "#FFE4EA"; sesBd = "#FDA4AF"; sesFg = "#E11D48";
-      } else if (subName !== "Môn học" && isCustomExtraSubject(subName)) {
-        sesLabel = "⭐ Học thêm bên ngoài (Vàng hổ phách)"; sesBg = "#FEF9C3"; sesBd = "#FACC15"; sesFg = "#A16207";
+      } else if (formSessionType === "EXTRA" || (subName !== "Môn học" && isCustomExtraSubject(subName))) {
+        sesLabel = "⭐ Môn học ngoài giờ (Vàng nổi bật)"; sesBg = "#FEF9C3"; sesBd = "#FACC15"; sesFg = "#A16207";
       } else {
         const m = parseMins(start);
         if (m < 12 * 60) { sesLabel = "☀️ Buổi sáng (Xanh da trời)"; sesBg = "#E8F2FF"; sesBd = "#BBD8FF"; sesFg = "#1453B8"; }
