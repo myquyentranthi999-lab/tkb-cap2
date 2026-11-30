@@ -106,7 +106,7 @@ public class AppDialogHelper {
         String subjectCode = subject != null ? subject.getCode() : "";
         String msg = "Ca học này trùng thời gian với môn:\n" + subjectName + " (" + subjectCode + ")\n"
                 + conflict.getStartTime() + " – " + conflict.getEndTime()
-                + "\n\nBạn có chắc chắn muốn lưu ca học này không?";
+                + "\n\nKhông thể tạo tiết học trùng ngày, trùng giờ. Vui lòng chọn khung giờ khác!";
         showScheduleConflictDialog(context, msg, onKeepSaving);
     }
 
@@ -129,15 +129,10 @@ public class AppDialogHelper {
         tvTitle.setText(R.string.dialog_conflict_title);
         tvMessage.setText(conflictMessage);
 
-        btnCancel.setText(R.string.btn_edit_again);
-        btnConfirm.setText(R.string.btn_keep_saving);
-        btnConfirm.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(context, R.color.primary_blue)));
+        btnCancel.setText("Đã hiểu — Chọn giờ khác");
+        btnConfirm.setVisibility(View.GONE);
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnConfirm.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (onKeepSaving != null) onKeepSaving.onConfirm();
-        });
 
         dialog.show();
     }

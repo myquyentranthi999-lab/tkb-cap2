@@ -1235,6 +1235,26 @@
         return showToast("Vui lòng nhập ghi chú lý do Học bù / Được nghỉ!");
       }
 
+      // Kiểm tra trùng ngày & trùng giờ -> Thông báo và KHÔNG cho tạo
+      if (sessionType !== "OFF") {
+        const newS = parseMins(startTime);
+        const newE = parseMins(endTime);
+        const conflict = (state.schedules || []).find((x) => {
+          if (editId && x.id === editId) return false;
+          if (Number(x.dayOfWeek) !== dayOfWeek) return false;
+          if (x.sessionType === "OFF") return false;
+          const exS = parseMins(x.startTime);
+          const exE = parseMins(x.endTime);
+          return newS < exE && newE > exS;
+        });
+        if (conflict) {
+          const cSub = findSubject(conflict.subjectId);
+          const cName = cSub ? cSub.name : "Môn học";
+          alert("⚠️ Trùng lịch học!\n\nKhung giờ " + startTime + " – " + endTime + " vào " + DAY_NAMES[dayOfWeek] + " bị trùng với môn \"" + cName + "\" (" + conflict.startTime + " – " + conflict.endTime + ").\n\nKhông thể tạo tiết học trùng ngày, trùng giờ. Vui lòng chọn khung giờ khác!");
+          return;
+        }
+      }
+
       // Tìm hoặc tự động tạo môn học tương ứng giống hệt bản Android
       let sub = (state.subjects || []).find((s) => s.name.toLowerCase().trim() === subName.toLowerCase());
       if (!sub) {
