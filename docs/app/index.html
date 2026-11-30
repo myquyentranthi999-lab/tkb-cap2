@@ -775,15 +775,21 @@
       // Subjects
       const subs = state.subjects || [];
       if (!subs.length) {
-        document.getElementById("subjectList").innerHTML = `<div class="empty-box">Chưa có môn học nào.<br/>Nhấn <strong>✨ Chuẩn THCS</strong> để thêm nhanh 12 môn chuẩn GDPT 2018!</div>`;
+        document.getElementById("subjectList").innerHTML = `<div class="empty-box">Chưa có môn học nào.<br/>Nhấn <strong>✨ Chuẩn THCS</strong> để thêm nhanh 12 môn chuẩn GDPT 2018 hoặc <strong>+ Thêm</strong> môn học thêm bên ngoài!</div>`;
       } else {
         document.getElementById("subjectList").innerHTML = subs.map((s) => {
           const color = SUBJECT_COLORS[(s.colorIndex ?? resolveSubjectColor(s.name)) % SUBJECT_COLORS.length];
+          const parsed = parseSubjectExtra(s);
+          const metaParts = [];
+          if (parsed.time) metaParts.push("🕒 " + parsed.time);
+          if (s.lecturer) metaParts.push("👤 " + s.lecturer);
+          if (parsed.note) metaParts.push("📝 " + parsed.note);
+          const metaText = metaParts.length ? metaParts.join(" • ") : "Môn học trong chương trình";
           return `<div class="sub-card" onclick="openSubjectModal('${s.id}')">
             <div class="sub-icon" style="background:${color};">${escapeHtml(s.iconCode && s.iconCode !== "none" ? s.iconCode : (s.initials || getInitials(s.name)))}</div>
             <div class="sub-info">
               <div class="sub-name">${escapeHtml(s.name)}</div>
-              <div class="sub-meta">${escapeHtml(s.lecturer || "Chưa cập nhật GV")} • ${s.credits || 2} tiết/tuần</div>
+              <div class="sub-meta">${escapeHtml(metaText)}</div>
             </div>
             <span style="color:var(--muted);font-weight:800;">›</span>
           </div>`;
@@ -873,19 +879,30 @@
       }
     }
 
+    function parseSubjectExtra(s) {
+      const raw = (s && s.code) ? String(s.code) : "";
+      if (raw.includes("||")) {
+        const parts = raw.split("||");
+        return { time: (parts[0] || "").trim(), note: (parts[1] || "").trim() };
+      }
+      if (raw.length > 6) {
+        return { time: raw.trim(), note: "" };
+      }
+      return { time: "", note: "" };
+    }
+
     function openSubjectModal(editId) {
       const s = editId ? findSubject(editId) : null;
+      const extra = parseSubjectExtra(s);
       openModal(`
         <div class="modal-head">
           <h3>${s ? "Sửa môn học" : "Thêm môn học mới"}</h3>
           <button class="close-btn" onclick="closeModal()">✕</button>
         </div>
-        <div class="field"><label>Tên môn học *</label><input id="fSubName" value="${escapeHtml(s ? s.name : "")}" placeholder="VD: Toán, Ngữ văn..." /></div>
-        <div class="row-2">
-          <div class="field"><label>Mã viết tắt</label><input id="fSubCode" value="${escapeHtml(s ? s.code : "")}" placeholder="VD: TOAN" /></div>
-          <div class="field"><label>Số tiết / tuần</label><input id="fSubCredits" type="number" min="1" max="15" value="${s ? s.credits : 2}" /></div>
-        </div>
-        <div class="field"><label>Giáo viên giảng dạy</label><input id="fSubLec" value="${escapeHtml(s ? s.lecturer : "")}" placeholder="VD: Thầy Nguyễn Minh Tuấn" /></div>
+        <div class="field"><label>Tên môn học *</label><input id="fSubName" value="${escapeHtml(s ? s.name : "")}" placeholder="VD: Tiếng Anh ngoài, Toán nâng cao, Piano..." /></div>
+        <div class="field"><label>Thời gian học</label><input id="fSubTime" value="${escapeHtml(extra.time)}" placeholder="VD: Tối T2 & T4 (18:30 - 20:00)" /></div>
+        <div class="field"><label>Giáo viên / Trung tâm (Tùy chọn)</label><input id="fSubLec" value="${escapeHtml(s ? s.lecturer : "")}" placeholder="VD: Cô Lan - Trung tâm Anh ngữ" /></div>
+        <div class="field"><label>Ghi chú (môn học thêm / ngoài chương trình cấp 2)</label><textarea id="fSubNote" rows="2" placeholder="VD: Môn học thêm riêng ở ngoài, không có trong danh sách cấp 2...">${escapeHtml(extra.note)}</textarea></div>
         <button class="btn btn-primary" onclick="saveSubject('${editId || ""}')">Lưu môn học</button>
         ${s ? `<button class="btn btn-danger" style="margin-top:10px;" onclick="deleteSubject('${s.id}')">Xóa môn học này</button>` : ""}
       `);
@@ -894,23 +911,25 @@
     function saveSubject(editId) {
       const name = document.getElementById("fSubName").value.trim();
       if (!name) return showToast("Vui lòng nhập tên môn học!");
-      const code = document.getElementById("fSubCode").value.trim().toUpperCase() || getInitials(name);
-      const credits = parseInt(document.getElementById("fSubCredits").value, 10) || 2;
+      const studyTime = document.getElementById("fSubTime").value.trim();
+      const note = document.getElementById("fSubNote").value.trim();
       const lecturer = document.getElementById("fSubLec").value.trim();
+      const initials = getInitials(name);
+      const packedCode = (studyTime || note) ? (studyTime + "||" + note) : initials;
 
       if (editId) {
         const idx = state.subjects.findIndex((x) => x.id === editId);
         if (idx >= 0) {
-          state.subjects[idx] = { ...state.subjects[idx], name, code, credits, lecturer, initials: code.slice(0, 2), colorIndex: resolveSubjectColor(name) };
+          state.subjects[idx] = { ...state.subjects[idx], name, code: packedCode, lecturer, initials, colorIndex: resolveSubjectColor(name) };
         }
       } else {
-        state.subjects.push({ id: uuid(), name, code, credits, lecturer, initials: code.slice(0, 2), colorIndex: resolveSubjectColor(name), iconCode: "none" });
+        state.subjects.push({ id: uuid(), name, code: packedCode, credits: 2, lecturer, initials, colorIndex: resolveSubjectColor(name), iconCode: "none" });
       }
       saveState();
       closeModal();
       renderAll();
       syncWithCloud(false);
-      showToast("Đã lưu môn học!");
+      showToast("Đã lưu môn học! Đã tự thêm vào mục Chọn nhanh khi tạo tiết.");
     }
 
     function deleteSubject(id) {
@@ -950,7 +969,16 @@
       formIconCode = existingSub && existingSub.iconCode ? existingSub.iconCode : "none";
       formEmojiCat = "face";
 
-      const quickChips = THCS_PRESETS.map((p) => {
+      const presetNames = new Set(THCS_PRESETS.map((p) => p.name.toLowerCase()));
+      const customChips = (state.subjects || [])
+        .filter((s) => !presetNames.has((s.name || "").toLowerCase().trim()))
+        .map((s) => {
+          const safeName = escapeHtml(s.name).replace(/'/g, "&#39;");
+          const safeLec = escapeHtml(s.lecturer || "").replace(/'/g, "&#39;");
+          return `<button type="button" class="q-chip" style="background:#E8F2FF;border-color:#1D6FE8;color:#1453B8;" onclick="pickQuickSubject('${safeName}','${safeLec}')">⭐ ${escapeHtml(s.name)}</button>`;
+        }).join("");
+
+      const quickChips = customChips + THCS_PRESETS.map((p) => {
         const ico = p.code === "TOAN" ? "📐" : p.code === "TA" ? "🇬🇧" : p.code === "NV" ? "📖" : p.code === "KHTN" ? "🔬" : p.code === "TIN" ? "💻" : p.code === "MT" ? "🎨" : p.code === "AN" ? "🎵" : p.code === "GDTC" ? "⚽" : "📘";
         return `<button type="button" class="q-chip" onclick="pickQuickSubject('${p.name}','${p.lecturer}')">${ico} ${p.name}</button>`;
       }).join("");
