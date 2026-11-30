@@ -814,6 +814,11 @@
       renderAvatar(document.getElementById("accAvatar"));
     }
 
+    function setTimetableViewMode(mode) {
+      timetableViewMode = mode;
+      renderAll();
+    }
+
     function selectDay(d) {
       selectedDay = d;
       renderAll();
