@@ -257,6 +257,51 @@
       background: #EEF3FA; font-size: 18px; font-weight: 800; cursor: pointer; color: var(--muted);
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quick-chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .q-chip {
+      border: 1.5px solid #DCE5F2; background: #F8FAFE; color: var(--text);
+      border-radius: 99px; padding: 7px 12px; font-size: 13px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .q-chip:active { background: #E8F2FF; border-color: var(--primary); color: var(--primary-dark); }
+    .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .status-card {
+      border: 1.5px solid #DCE5F2; background: #fff; border-radius: 14px;
+      padding: 10px 6px; text-align: center; cursor: pointer;
+    }
+    .status-card .st-t { font-size: 13px; font-weight: 800; color: var(--text); }
+    .status-card .st-s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .status-card.active-normal { border: 2px solid var(--primary); background: #F0F6FF; }
+    .status-card.active-makeup { border: 2px solid var(--makeup-fg); background: var(--makeup-bg); }
+    .status-card.active-makeup .st-t { color: var(--makeup-fg); }
+    .status-card.active-off { border: 2px solid var(--off-fg); background: var(--off-bg); }
+    .status-card.active-off .st-t { color: var(--off-fg); }
+    .preview-box {
+      border-radius: 13px; padding: 10px 12px; margin-bottom: 14px;
+      font-size: 12.5px; font-weight: 700; border: 1.5px solid var(--morning-bd);
+      background: var(--morning-bg); color: var(--primary-dark); line-height: 1.55;
+    }
+    .emoji-cats { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+    .emoji-cats::-webkit-scrollbar { display: none; }
+    .ecat-btn {
+      border: 1px solid #DCE5F2; background: #F4F7FC; color: var(--muted);
+      border-radius: 99px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .ecat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .emoji-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .emoji-cell {
+      height: 44px; border-radius: 12px; border: 1.5px solid #E5ECF6; background: #F8FAFE;
+      font-size: 20px; font-weight: 800; color: var(--primary); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .emoji-cell.active { border: 2px solid var(--primary); background: #E8F2FF; }
     .toast {
       position: fixed; top: calc(var(--safe-top) + 14px); left: 50%; transform: translateX(-50%);
       background: #1A2332; color: #fff; padding: 10px 16px; border-radius: 12px;
@@ -733,7 +778,7 @@
         document.getElementById("subjectList").innerHTML = subs.map((s) => {
           const color = SUBJECT_COLORS[(s.colorIndex ?? resolveSubjectColor(s.name)) % SUBJECT_COLORS.length];
           return `<div class="sub-card" onclick="openSubjectModal('${s.id}')">
-            <div class="sub-icon" style="background:${color};">${escapeHtml(s.initials || getInitials(s.name))}</div>
+            <div class="sub-icon" style="background:${color};">${escapeHtml(s.iconCode && s.iconCode !== "none" ? s.iconCode : (s.initials || getInitials(s.name)))}</div>
             <div class="sub-info">
               <div class="sub-name">${escapeHtml(s.name)}</div>
               <div class="sub-meta">${escapeHtml(s.lecturer || "Chưa cập nhật GV")} • ${s.credits || 2} tiết/tuần</div>
@@ -773,12 +818,13 @@
         const sub = findSubject(sch.subjectId);
         const info = getSessionInfo(sch);
         const noteHtml = sch.note ? `<div class="sch-note" style="background:${info.noteBg};color:${info.noteFg};">${info.prefix}${escapeHtml(sch.note)}</div>` : "";
+        const iconPrefix = sub && sub.iconCode && sub.iconCode !== "none" ? escapeHtml(sub.iconCode) + " " : "";
         return `<div class="sch-card ${info.cls}" onclick="openScheduleModal('${sch.id}')">
           <div class="sch-top">
             <span class="sch-time">${escapeHtml(sch.startTime)} – ${escapeHtml(sch.endTime)}</span>
             <span class="sch-badge" style="background:${info.badgeBg};">${info.badge}</span>
           </div>
-          <div class="sch-title">${escapeHtml(sub ? sub.name : "Môn học")}</div>
+          <div class="sch-title">${iconPrefix}${escapeHtml(sub ? sub.name : "Môn học")}</div>
           <div class="sch-meta">📍 ${escapeHtml(sch.room || "Chưa ghi phòng")}${sub && sub.lecturer ? " • " + escapeHtml(sub.lecturer) : ""}</div>
           ${noteHtml}
         </div>`;
@@ -879,50 +925,170 @@
       showToast("Đã xóa môn học!");
     }
 
+    const COLOR_NAMES = [
+      "Xanh Dương", "Xanh Ngọc", "Tím Chàm", "Cam Đậm", "Đỏ Hồng", "Xanh Lơ",
+      "Vàng Hổ Phách", "Chàm Đậm", "Xanh Lá", "Hồng Cánh Sen", "Tím Oải Hương", "Xanh Biển"
+    ];
+    const EMOJI_CATS = {
+      face: { label: "😊 Biểu cảm", items: ["Aa", "😊", "😂", "😍", "😎", "😢", "😭", "😡", "😮", "😴"] },
+      animal: { label: "🐾 Con vật", items: ["Aa", "🐶", "🐱", "🐼", "🦊", "🦁", "🐰", "🐸", "🦄", "🐝"] },
+      nature: { label: "🌸 Hoa lá", items: ["Aa", "🌸", "🌻", "🍀", "🌿", "🌈", "⭐", "🔥", "🌙", "☀️"] },
+      item: { label: "🎒 Đồ vật", items: ["Aa", "📐", "📖", "💻", "🔬", "🌍", "🎨", "🎵", "⚽", "🏆"] }
+    };
+    let formSessionType = "NORMAL";
+    let formIconCode = "none";
+    let formEmojiCat = "face";
+
     function openScheduleModal(editId) {
-      if (!state.subjects.length) {
-        showToast("Bạn hãy thêm ít nhất 1 môn học trước nhé!");
-        switchTab("subjects");
-        return;
-      }
       const sch = editId ? state.schedules.find((x) => x.id === editId) : null;
+      const existingSub = sch ? findSubject(sch.subjectId) : null;
       const dayVal = sch ? sch.dayOfWeek : (currentTab === "timetable" ? selectedDay : getTodayDayOfWeek());
-      const subOptions = state.subjects.map((s) => `<option value="${s.id}" ${sch && sch.subjectId === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`).join("");
       const dayOptions = [1,2,3,4,5,6,7].map((d) => `<option value="${d}" ${Number(dayVal) === d ? "selected" : ""}>${DAY_NAMES[d]}</option>`).join("");
-      const st = sch ? sch.sessionType : "NORMAL";
+      formSessionType = sch ? (sch.sessionType || "NORMAL") : "NORMAL";
+      formIconCode = existingSub && existingSub.iconCode ? existingSub.iconCode : "none";
+      formEmojiCat = "face";
+
+      const quickChips = THCS_PRESETS.map((p) => {
+        const ico = p.code === "TOAN" ? "📐" : p.code === "TA" ? "🇬🇧" : p.code === "NV" ? "📖" : p.code === "KHTN" ? "🔬" : p.code === "TIN" ? "💻" : p.code === "MT" ? "🎨" : p.code === "AN" ? "🎵" : p.code === "GDTC" ? "⚽" : "📘";
+        return `<button type="button" class="q-chip" onclick="pickQuickSubject('${p.name}','${p.lecturer}')">${ico} ${p.name}</button>`;
+      }).join("");
 
       openModal(`
         <div class="modal-head">
-          <h3>${sch ? "Chỉnh sửa tiết học" : "Thêm tiết học mới"}</h3>
+          <h3>${sch ? "Chỉnh sửa tiết học" : "Thêm tiết học"}</h3>
           <button class="close-btn" onclick="closeModal()">✕</button>
         </div>
-        <div class="field"><label>Môn học *</label><select id="fSchSub">${subOptions}</select></div>
-        <div class="row-2">
-          <div class="field"><label>Thứ trong tuần</label><select id="fSchDay">${dayOptions}</select></div>
-          <div class="field">
-            <label>Loại buổi học</label>
-            <select id="fSchType">
-              <option value="NORMAL" ${st === "NORMAL" ? "selected" : ""}>📘 Chính khóa</option>
-              <option value="MAKEUP" ${st === "MAKEUP" ? "selected" : ""}>🔥 Buổi học bù</option>
-              <option value="OFF" ${st === "OFF" ? "selected" : ""}>🎉 Buổi được nghỉ</option>
-            </select>
+        <div style="font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:8px;">Chọn nhanh môn học Cấp 2</div>
+        <div class="quick-chips">${quickChips}</div>
+
+        <div class="field">
+          <label>Tên môn học *</label>
+          <input id="fSchSubName" value="${escapeHtml(existingSub ? existingSub.name : "")}" placeholder="VD: Khoa học tự nhiên, Toán, Ngữ văn..." oninput="updateSchedulePreview()" />
+        </div>
+        <div class="field">
+          <label>Giáo viên bộ môn (Tùy chọn)</label>
+          <input id="fSchLec" value="${escapeHtml(existingSub ? existingSub.lecturer : "")}" placeholder="VD: Cô Thu Hà, Thầy Minh Tuấn (có thể để trống)" />
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">Trạng thái buổi học *</div>
+        <div class="status-grid">
+          <div id="stCardNormal" class="status-card" onclick="setFormSessionType('NORMAL')">
+            <div class="st-t">📅 Học thường</div>
+            <div class="st-s">Màu theo buổi</div>
+          </div>
+          <div id="stCardMakeup" class="status-card" onclick="setFormSessionType('MAKEUP')">
+            <div class="st-t">🔥 Học bù</div>
+            <div class="st-s">Cam nổi bật</div>
+          </div>
+          <div id="stCardOff" class="status-card" onclick="setFormSessionType('OFF')">
+            <div class="st-t">🎉 Được nghỉ</div>
+            <div class="st-s">Đỏ hồng nổi bật</div>
           </div>
         </div>
+        <div id="schColorPreview" class="preview-box"></div>
+
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">Biểu tượng môn học (Tùy chọn)</div>
+        <div id="emojiCatsBar" class="emoji-cats"></div>
+        <div id="emojiGridBox" class="emoji-grid"></div>
+
         <div class="row-2">
-          <div class="field"><label>Giờ bắt đầu</label><input id="fSchStart" type="time" value="${sch ? sch.startTime : "07:00"}" /></div>
+          <div class="field"><label>Thứ trong tuần</label><select id="fSchDay">${dayOptions}</select></div>
+          <div class="field"><label>Phòng học / Lớp</label><input id="fSchRoom" value="${escapeHtml(sch ? sch.room : "")}" placeholder="VD: Lớp 8A1" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Giờ bắt đầu</label><input id="fSchStart" type="time" value="${sch ? sch.startTime : "07:00"}" onchange="updateSchedulePreview()" /></div>
           <div class="field"><label>Giờ kết thúc</label><input id="fSchEnd" type="time" value="${sch ? sch.endTime : "07:45"}" /></div>
         </div>
-        <div class="field"><label>Phòng học / Lớp</label><input id="fSchRoom" value="${escapeHtml(sch ? sch.room : "")}" placeholder="VD: Lớp 8A1, Phòng Tin học" /></div>
         <div class="field"><label>Ghi chú (bắt buộc nếu Học bù / Được nghỉ)</label><textarea id="fSchNote" rows="2" placeholder="VD: Bù tiết nghỉ lễ / Cô đi chấm thi...">${escapeHtml(sch ? sch.note : "")}</textarea></div>
-        <button class="btn btn-primary" onclick="saveSchedule('${editId || ""}')">Lưu tiết học</button>
+
+        <div class="row-2">
+          <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+          <button class="btn btn-primary" onclick="saveSchedule('${editId || ""}')">Lưu tiết học</button>
+        </div>
         ${sch ? `<button class="btn btn-danger" style="margin-top:10px;" onclick="deleteSchedule('${sch.id}')">Xóa tiết học này</button>` : ""}
       `);
+      renderEmojiPicker();
+      updateSchedulePreview();
+    }
+
+    function pickQuickSubject(name, lec) {
+      document.getElementById("fSchSubName").value = name;
+      const lecEl = document.getElementById("fSchLec");
+      if (!lecEl.value.trim()) lecEl.value = lec;
+      updateSchedulePreview();
+    }
+
+    function setFormSessionType(type) {
+      formSessionType = type;
+      updateSchedulePreview();
+    }
+
+    function selectEmojiCat(cat) {
+      formEmojiCat = cat;
+      renderEmojiPicker();
+    }
+
+    function pickEmoji(val) {
+      formIconCode = (val === "Aa") ? "none" : val;
+      renderEmojiPicker();
+    }
+
+    function renderEmojiPicker() {
+      const catBar = document.getElementById("emojiCatsBar");
+      const grid = document.getElementById("emojiGridBox");
+      if (!catBar || !grid) return;
+      catBar.innerHTML = Object.keys(EMOJI_CATS).map((k) =>
+        `<button type="button" class="ecat-btn ${k === formEmojiCat ? "active" : ""}" onclick="selectEmojiCat('${k}')">${EMOJI_CATS[k].label}</button>`
+      ).join("");
+      grid.innerHTML = EMOJI_CATS[formEmojiCat].items.map((em) => {
+        const isSel = (em === "Aa" && formIconCode === "none") || (em === formIconCode);
+        return `<button type="button" class="emoji-cell ${isSel ? "active" : ""}" onclick="pickEmoji('${em}')">${em}</button>`;
+      }).join("");
+    }
+
+    function updateSchedulePreview() {
+      const cN = document.getElementById("stCardNormal");
+      const cM = document.getElementById("stCardMakeup");
+      const cO = document.getElementById("stCardOff");
+      const box = document.getElementById("schColorPreview");
+      if (!box) return;
+      cN.className = "status-card" + (formSessionType === "NORMAL" ? " active-normal" : "");
+      cM.className = "status-card" + (formSessionType === "MAKEUP" ? " active-makeup" : "");
+      cO.className = "status-card" + (formSessionType === "OFF" ? " active-off" : "");
+
+      const start = (document.getElementById("fSchStart") && document.getElementById("fSchStart").value) || "07:00";
+      const subName = (document.getElementById("fSchSubName") && document.getElementById("fSchSubName").value.trim()) || "Môn học";
+      const colorIdx = resolveSubjectColor(subName);
+      const colorHex = SUBJECT_COLORS[colorIdx];
+      const colorName = COLOR_NAMES[colorIdx];
+
+      let sesLabel, sesBg, sesBd, sesFg;
+      if (formSessionType === "MAKEUP") {
+        sesLabel = "🔥 BUỔI HỌC BÙ (Cam nổi bật)"; sesBg = "#FFF1D6"; sesBd = "#FFA94D"; sesFg = "#E8590C";
+      } else if (formSessionType === "OFF") {
+        sesLabel = "🎉 ĐƯỢC NGHỈ (Đỏ hồng nổi bật)"; sesBg = "#FFE4EA"; sesBd = "#FDA4AF"; sesFg = "#E11D48";
+      } else {
+        const m = parseMins(start);
+        if (m < 12 * 60) { sesLabel = "☀️ Buổi sáng (Xanh da trời)"; sesBg = "#E8F2FF"; sesBd = "#BBD8FF"; sesFg = "#1453B8"; }
+        else if (m < 17 * 60 + 30) { sesLabel = "🌤️ Buổi chiều (Xanh ngọc)"; sesBg = "#E3F8F0"; sesBd = "#A7ECDC"; sesFg = "#0D9468"; }
+        else { sesLabel = "🌙 Buổi tối (Tím chàm)"; sesBg = "#F0EBFF"; sesBd = "#D3C4FF"; sesFg = "#6C3CE9"; }
+      }
+      box.style.background = sesBg;
+      box.style.borderColor = sesBd;
+      box.style.color = sesFg;
+      box.innerHTML = `
+        <div>● Màu buổi cố định: <strong>${sesLabel}</strong></div>
+        <div style="color:${colorHex};">● Màu môn cố định: <strong>${colorName} (${escapeHtml(subName)})</strong> (Tự động theo môn)</div>
+      `;
     }
 
     function saveSchedule(editId) {
-      const subjectId = document.getElementById("fSchSub").value;
+      const subName = document.getElementById("fSchSubName").value.trim();
+      const lecturer = document.getElementById("fSchLec").value.trim();
+      if (!subName) return showToast("Vui lòng nhập hoặc chọn tên môn học!");
+
       const dayOfWeek = parseInt(document.getElementById("fSchDay").value, 10);
-      const sessionType = document.getElementById("fSchType").value;
+      const sessionType = formSessionType;
       const startTime = document.getElementById("fSchStart").value || "07:00";
       const endTime = document.getElementById("fSchEnd").value || "07:45";
       const room = document.getElementById("fSchRoom").value.trim();
@@ -933,13 +1099,32 @@
         return showToast("Vui lòng nhập ghi chú lý do Học bù / Được nghỉ!");
       }
 
+      // Tìm hoặc tự động tạo môn học tương ứng giống hệt bản Android
+      let sub = (state.subjects || []).find((s) => s.name.toLowerCase().trim() === subName.toLowerCase());
+      if (!sub) {
+        sub = {
+          id: uuid(),
+          name: subName,
+          code: getInitials(subName),
+          credits: 2,
+          lecturer,
+          initials: getInitials(subName),
+          colorIndex: resolveSubjectColor(subName),
+          iconCode: formIconCode
+        };
+        state.subjects.push(sub);
+      } else {
+        if (lecturer) sub.lecturer = lecturer;
+        if (formIconCode !== "none") sub.iconCode = formIconCode;
+      }
+
       if (editId) {
         const idx = state.schedules.findIndex((x) => x.id === editId);
         if (idx >= 0) {
-          state.schedules[idx] = { ...state.schedules[idx], subjectId, dayOfWeek, sessionType, startTime, endTime, room, note };
+          state.schedules[idx] = { ...state.schedules[idx], subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note };
         }
       } else {
-        state.schedules.push({ id: uuid(), subjectId, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes: 15 });
+        state.schedules.push({ id: uuid(), subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes: 15 });
       }
       selectedDay = dayOfWeek;
       saveState();
