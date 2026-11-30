@@ -256,7 +256,9 @@
       width: 34px; height: 34px; border-radius: 50%; border: none;
       background: #EEF3FA; font-size: 18px; font-weight: 800; cursor: pointer; color: var(--muted);
     }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .row-2 .field { min-width: 0; }
+    .field input[type="time"] { min-width: 0; width: 100%; max-width: 100%; -webkit-appearance: none; }
     .quick-chips {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
@@ -991,15 +993,42 @@
         <div id="emojiCatsBar" class="emoji-cats"></div>
         <div id="emojiGridBox" class="emoji-grid"></div>
 
-        <div class="row-2">
-          <div class="field"><label>Thứ trong tuần</label><select id="fSchDay">${dayOptions}</select></div>
-          <div class="field"><label>Phòng học / Lớp</label><input id="fSchRoom" value="${escapeHtml(sch ? sch.room : "")}" placeholder="VD: Lớp 8A1" /></div>
+        <div class="field"><label>Thứ trong tuần *</label><select id="fSchDay">${dayOptions}</select></div>
+
+        <div style="font-size:12.5px;font-weight:800;color:var(--primary);margin-bottom:8px;">Chọn nhanh tiết học chuẩn (45 phút)</div>
+        <div class="quick-chips">
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('07:00','07:45')">☀️ Sáng T1 (07:00)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('07:50','08:35')">☀️ Sáng T2 (07:50)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('08:50','09:35')">☀️ Sáng T3 (08:50)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('09:40','10:25')">☀️ Sáng T4 (09:40)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('10:30','11:15')">☀️ Sáng T5 (10:30)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('13:30','14:15')">🌤️ Chiều T1 (13:30)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('14:20','15:05')">🌤️ Chiều T2 (14:20)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('15:20','16:05')">🌤️ Chiều T3 (15:20)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('16:10','16:55')">🌤️ Chiều T4 (16:10)</button>
+          <button type="button" class="q-chip" onclick="pickQuickPeriod('18:30','19:30')">🌙 Tối (18:30)</button>
         </div>
+
         <div class="row-2">
-          <div class="field"><label>Giờ bắt đầu</label><input id="fSchStart" type="time" value="${sch ? sch.startTime : "07:00"}" onchange="updateSchedulePreview()" /></div>
-          <div class="field"><label>Giờ kết thúc</label><input id="fSchEnd" type="time" value="${sch ? sch.endTime : "07:45"}" /></div>
+          <div class="field"><label>Giờ bắt đầu *</label><input id="fSchStart" type="time" value="${sch ? sch.startTime : "07:00"}" onchange="updateSchedulePreview()" /></div>
+          <div class="field"><label>Giờ kết thúc *</label><input id="fSchEnd" type="time" value="${sch ? sch.endTime : "07:45"}" /></div>
         </div>
-        <div class="field"><label>Ghi chú (bắt buộc nếu Học bù / Được nghỉ)</label><textarea id="fSchNote" rows="2" placeholder="VD: Bù tiết nghỉ lễ / Cô đi chấm thi...">${escapeHtml(sch ? sch.note : "")}</textarea></div>
+
+        <div class="field">
+          <label>Nhắc trước giờ học</label>
+          <select id="fSchRem">
+            <option value="-1" ${sch && sch.reminderMinutes === -1 ? "selected" : ""}>🔕 Không nhắc</option>
+            <option value="0" ${sch && sch.reminderMinutes === 0 ? "selected" : ""}>🔔 Đúng giờ</option>
+            <option value="5" ${sch && sch.reminderMinutes === 5 ? "selected" : ""}>🔔 Trước 5 phút</option>
+            <option value="10" ${sch && sch.reminderMinutes === 10 ? "selected" : ""}>🔔 Trước 10 phút</option>
+            <option value="15" ${!sch || sch.reminderMinutes === 15 ? "selected" : ""}>🔔 Trước 15 phút</option>
+            <option value="30" ${sch && sch.reminderMinutes === 30 ? "selected" : ""}>🔔 Trước 30 phút</option>
+            <option value="60" ${sch && sch.reminderMinutes === 60 ? "selected" : ""}>🔔 Trước 60 phút</option>
+          </select>
+        </div>
+
+        <div class="field"><label>Phòng học / Địa điểm (Tùy chọn)</label><input id="fSchRoom" value="${escapeHtml(sch ? sch.room : "")}" placeholder="Mặc định: ${escapeHtml(state.className || "Lớp Học sinh THCS")}" /></div>
+        <div class="field"><label>Dặn dò / Dụng cụ cần mang</label><textarea id="fSchNote" rows="2" placeholder="VD: Mang compa, tập bản đồ, đồng phục thể dục...">${escapeHtml(sch ? sch.note : "")}</textarea></div>
 
         <div class="row-2">
           <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
@@ -1008,6 +1037,12 @@
         ${sch ? `<button class="btn btn-danger" style="margin-top:10px;" onclick="deleteSchedule('${sch.id}')">Xóa tiết học này</button>` : ""}
       `);
       renderEmojiPicker();
+      updateSchedulePreview();
+    }
+
+    function pickQuickPeriod(start, end) {
+      document.getElementById("fSchStart").value = start;
+      document.getElementById("fSchEnd").value = end;
       updateSchedulePreview();
     }
 
@@ -1091,6 +1126,7 @@
       const sessionType = formSessionType;
       const startTime = document.getElementById("fSchStart").value || "07:00";
       const endTime = document.getElementById("fSchEnd").value || "07:45";
+      const reminderMinutes = parseInt(document.getElementById("fSchRem").value, 10);
       const room = document.getElementById("fSchRoom").value.trim();
       const note = document.getElementById("fSchNote").value.trim();
 
@@ -1121,10 +1157,10 @@
       if (editId) {
         const idx = state.schedules.findIndex((x) => x.id === editId);
         if (idx >= 0) {
-          state.schedules[idx] = { ...state.schedules[idx], subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note };
+          state.schedules[idx] = { ...state.schedules[idx], subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes };
         }
       } else {
-        state.schedules.push({ id: uuid(), subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes: 15 });
+        state.schedules.push({ id: uuid(), subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes });
       }
       selectedDay = dayOfWeek;
       saveState();
