@@ -124,6 +124,26 @@
       display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; flex-shrink: 0;
     }
     .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .bell-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.18); color: #fff; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+    }
+    .bell-badge {
+      position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px;
+      border-radius: 99px; background: #E11D48; color: #fff; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; border: 2px solid #1D6FE8;
+    }
+    .notif-item {
+      border-radius: 15px; padding: 12px 14px; margin-bottom: 9px;
+      border: 1px solid var(--border); background: #fff;
+    }
+    .notif-item.unread { background: #F0F6FF; border-color: #BBD8FF; }
+    .notif-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .notif-title { font-size: 14px; font-weight: 800; color: var(--text); }
+    .notif-time { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .notif-msg { font-size: 13px; color: var(--muted); line-height: 1.45; }
 
     .ios-tip {
       margin: 12px 16px 0;
@@ -361,7 +381,12 @@
           <h2 id="hdrTitle">Xin chào!</h2>
           <p id="hdrSubtitle">Học sinh THCS</p>
         </div>
-        <button class="avatar-btn" id="hdrAvatar" onclick="switchTab('account')">HS</button>
+        <div class="header-actions">
+          <button class="bell-btn" onclick="openNotificationsModal()" aria-label="Thông báo">
+            🔔<span id="bellBadge" class="bell-badge hidden">0</span>
+          </button>
+          <button class="avatar-btn" id="hdrAvatar" onclick="switchTab('account')">HS</button>
+        </div>
       </div>
     </div>
 
@@ -779,6 +804,12 @@
       document.getElementById("hdrTitle").textContent = "Chào " + (state.fullName || "bạn") + " 👋";
       document.getElementById("hdrSubtitle").textContent = (state.className || "Học sinh THCS") + " • " + DAY_NAMES[getTodayDayOfWeek()];
       renderAvatar(document.getElementById("hdrAvatar"));
+      const unreadCount = (state.notifications || []).filter((n) => n.unread).length;
+      const badgeEl = document.getElementById("bellBadge");
+      if (badgeEl) {
+        badgeEl.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+        badgeEl.classList.toggle("hidden", unreadCount === 0);
+      }
 
       const today = getTodayDayOfWeek();
       const todaySch = getSchedulesForDay(today);
@@ -912,6 +943,71 @@
       document.getElementById("modalBackdrop").classList.add("hidden");
     }
 
+    function pushNotification(title, message, type = 0, scheduleId = null) {
+      state.notifications = state.notifications || [];
+      state.notifications.unshift({
+        id: uuid(),
+        title,
+        message,
+        timeAgo: timeNow(),
+        type,
+        unread: true,
+        scheduleId,
+        sortOrder: Date.now()
+      });
+      if (state.notifications.length > 50) {
+        state.notifications = state.notifications.slice(0, 50);
+      }
+    }
+
+    function openNotificationsModal() {
+      const list = state.notifications || [];
+      const bodyHtml = !list.length
+        ? `<div class="empty-box">Chưa có thông báo nào.<br/>Mọi thao tác thêm, sửa, xóa môn học &amp; tiết học sẽ được lưu lại tại đây!</div>`
+        : list.map((n) => `
+            <div class="notif-item ${n.unread ? "unread" : ""}">
+              <div class="notif-top">
+                <span class="notif-title">${n.unread ? "🔵 " : ""}${escapeHtml(n.title)}</span>
+                <span class="notif-time">${escapeHtml(n.timeAgo || "Vừa xong")}</span>
+              </div>
+              <div class="notif-msg">${escapeHtml(n.message)}</div>
+            </div>
+          `).join("");
+
+      openModal(`
+        <div class="modal-head">
+          <h3>🔔 Thông báo (${list.length})</h3>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        ${list.length ? `
+          <div class="row-2" style="margin-bottom:12px;">
+            <button class="btn btn-outline" style="padding:9px;font-size:12.5px;" onclick="markAllNotificationsRead()">✓ Đã đọc tất cả</button>
+            <button class="btn btn-danger" style="padding:9px;font-size:12.5px;" onclick="clearAllNotifications()">🗑️ Xóa tất cả</button>
+          </div>
+        ` : ""}
+        <div>${bodyHtml}</div>
+      `);
+    }
+
+    function markAllNotificationsRead() {
+      (state.notifications || []).forEach((n) => { n.unread = false; });
+      saveState();
+      renderAll();
+      openNotificationsModal();
+      syncWithCloud(false);
+    }
+
+    function clearAllNotifications() {
+      if (!confirm("Xóa toàn bộ thông báo?")) return;
+      const ids = (state.notifications || []).map((n) => n.id);
+      state.deletedNotificationIds = [...(state.deletedNotificationIds || []), ...ids];
+      state.notifications = [];
+      saveState();
+      renderAll();
+      openNotificationsModal();
+      syncWithCloud(false);
+    }
+
     function seedTHCSSubjects() {
       const existing = new Set((state.subjects || []).map((s) => s.name.toLowerCase().trim()));
       let added = 0;
@@ -978,8 +1074,10 @@
         if (idx >= 0) {
           state.subjects[idx] = { ...state.subjects[idx], name, code: initials, initials, colorIndex: resolveSubjectColor(name) };
         }
+        pushNotification("✏️ Đã cập nhật môn học", "Đã chỉnh sửa môn \"" + name + "\".", 1);
       } else {
         state.subjects.push({ id: uuid(), name, code: initials, credits: 2, lecturer: "", initials, colorIndex: resolveSubjectColor(name), iconCode: "none" });
+        pushNotification("📚 Đã thêm môn học mới", "Đã thêm môn \"" + name + "\" vào danh sách.", 0);
       }
       saveState();
       closeModal();
@@ -990,11 +1088,13 @@
 
     function deleteSubject(id) {
       if (!confirm("Xóa môn học này và các tiết học liên quan?")) return;
+      const targetSub = findSubject(id);
       state.subjects = state.subjects.filter((s) => s.id !== id);
       const removedSch = state.schedules.filter((x) => x.subjectId === id).map((x) => x.id);
       state.schedules = state.schedules.filter((x) => x.subjectId !== id);
       state.deletedSubjectIds = [...(state.deletedSubjectIds || []), id];
       state.deletedScheduleIds = [...(state.deletedScheduleIds || []), ...removedSch];
+      pushNotification("🗑️ Đã xóa môn học", "Đã xóa môn \"" + (targetSub ? targetSub.name : "Môn học") + "\".", 2);
       saveState();
       closeModal();
       renderAll();
@@ -1279,8 +1379,11 @@
         if (idx >= 0) {
           state.schedules[idx] = { ...state.schedules[idx], subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes };
         }
+        pushNotification("✏️ Đã chỉnh sửa tiết học", subName + " • " + DAY_NAMES[dayOfWeek] + " (" + startTime + " – " + endTime + ")", 1, editId);
       } else {
-        state.schedules.push({ id: uuid(), subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes });
+        const newId = uuid();
+        state.schedules.push({ id: newId, subjectId: sub.id, dayOfWeek, sessionType, startTime, endTime, room, note, reminderMinutes });
+        pushNotification("📅 Đã thêm tiết học mới", subName + " • " + DAY_NAMES[dayOfWeek] + " (" + startTime + " – " + endTime + ")", 0, newId);
       }
       selectedDay = dayOfWeek;
       saveState();
@@ -1292,8 +1395,11 @@
 
     function deleteSchedule(id) {
       if (!confirm("Xóa tiết học này?")) return;
+      const target = (state.schedules || []).find((x) => x.id === id);
+      const tSub = target ? findSubject(target.subjectId) : null;
       state.schedules = state.schedules.filter((x) => x.id !== id);
       state.deletedScheduleIds = [...(state.deletedScheduleIds || []), id];
+      pushNotification("🗑️ Đã xóa tiết học", (tSub ? tSub.name : "Tiết học") + (target ? (" • " + DAY_NAMES[target.dayOfWeek] + " (" + target.startTime + " – " + target.endTime + ")") : ""), 2);
       saveState();
       closeModal();
       renderAll();
@@ -1319,6 +1425,7 @@
       if (!name) return showToast("Họ tên không được để trống!");
       state.fullName = name;
       state.className = cls;
+      pushNotification("👤 Đã cập nhật hồ sơ", "Tên: " + name + " • Lớp: " + cls, 1);
       saveState();
       closeModal();
       renderAll();
